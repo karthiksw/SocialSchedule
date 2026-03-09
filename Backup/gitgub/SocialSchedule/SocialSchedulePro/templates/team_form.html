@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if team %}Edit Team{% else %}Create Team{% endif %} - Performance Insights
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('main.teams') }}">Teams</a></li>
+                <li class="breadcrumb-item active">
+                    {% if team %}Edit Team{% else %}Create Team{% endif %}
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>
+                    {% if team %}
+                    <i class="bi bi-pencil"></i> Edit Team: {{ team.name }}
+                    {% else %}
+                    <i class="bi bi-plus-circle"></i> Create New Team
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if team %}
+                <form method="POST" action="{{ url_for('main.update_team', team_id=team.id) }}">
+                {% else %}
+                <form method="POST" action="{{ url_for('main.create_team') }}">
+                {% endif %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Team Name</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ team.name if team else '' }}" required>
+                        <div class="form-text">Enter a unique name for your team.</div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 
+                            {% if team %}Update Team{% else %}Create Team{% endif %}
+                        </button>
+                        <a href="{{ url_for('main.teams') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if team and show_members %}
+<!-- Team Members Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-people"></i> Team Members</h5>
+            </div>
+            <div class="card-body">
+                {% if team.members %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Technology</th>
+                                <th>Band</th>
+                                <th>Cost per Hour</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in team.members %}
+                            <tr>
+                                <td>
+                                    <strong>{{ member.name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ member.technology }}</span>
+                                </td>
+                                <td>{{ member.band }}</td>
+                                <td>${{ "%.2f"|format(member.cost_per_hour) }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('main.delete_team_member', team_id=team.id, member_id=member.id) }}" 
+                                          style="display: inline;" onsubmit="return confirm('Are you sure?')">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-info">
+                                <th colspan="3">Total Team Members: {{ team.members|length }}</th>
+                                <th>
+                                    Total Cost: ${{ "%.2f"|format(team.members|sum(attribute='cost_per_hour')) }}/hour
+                                </th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-person-plus display-4 text-muted"></i>
+                    <h6 class="mt-2">No team members added yet</h6>
+                    <p class="text-muted">Add team members to track their technologies, bands, and costs.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Team Member Form -->
+<div class="row mt-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-person-plus"></i> Add Team Member</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('main.add_team_member', team_id=team.id) }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   placeholder="Enter team member name" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="technology" class="form-label">Technology</label>
+                            <select class="form-select" id="technology" name="technology" required>
+                                <option value="">Select Technology</option>
+                                <option value="Java">Java</option>
+                                <option value="Python">Python</option>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="React">React</option>
+                                <option value="Angular">Angular</option>
+                                <option value="Node.js">Node.js</option>
+                                <option value="C#">C#</option>
+                                <option value="PHP">PHP</option>
+                                <option value="DevOps">DevOps</option>
+                                <option value="QA">QA</option>
+                                <option value="UI/UX">UI/UX</option>
+                                <option value="Project Management">Project Management</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="band" class="form-label">Band</label>
+                            <select class="form-select" id="band" name="band" required>
+                                <option value="">Select Band</option>
+                                <option value="6G">6G</option>
+                                <option value="6A">6A</option>
+                                <option value="6B">6B</option>
+                                <option value="7A">7A</option>
+                                <option value="7B">7B</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="cost_per_hour" class="form-label">Cost per Hour ($)</label>
+                            <input type="number" class="form-control" id="cost_per_hour" 
+                                   name="cost_per_hour" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Add Member
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-info-circle"></i> Guidelines</h6>
+            </div>
+            <div class="card-body">
+                <h6>Name</h6>
+                <p class="small text-muted">Enter the full name of the team member.</p>
+                
+                <h6>Technology</h6>
+                <p class="small text-muted">Select the primary technology or role for this team member.</p>
+                
+                <h6>Band</h6>
+                <p class="small text-muted">Choose the technical grade level (6G, 6A, 6B, 7A, 7B, 8, 9, 10).</p>
+                
+                <h6>Cost per Hour</h6>
+                <p class="small text-muted">Enter the hourly rate for this team member.</p>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-lightbulb"></i>
+                    <small>You can add multiple entries for the same technology with different bands.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

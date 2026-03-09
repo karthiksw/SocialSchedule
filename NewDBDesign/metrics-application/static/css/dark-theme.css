@@ -1,0 +1,533 @@
+/* Dark Theme for Bootstrap Application */
+
+/* Root variables for dark theme */
+:root {
+    --bs-blue: #0d6efd;
+    --bs-indigo: #6610f2;
+    --bs-purple: #6f42c1;
+    --bs-pink: #d63384;
+    --bs-red: #dc3545;
+    --bs-orange: #fd7e14;
+    --bs-yellow: #ffc107;
+    --bs-green: #198754;
+    --bs-teal: #20c997;
+    --bs-cyan: #0dcaf0;
+    --bs-white: #fff;
+    --bs-gray: #6c757d;
+    --bs-gray-dark: #343a40;
+    --bs-gray-100: #f8f9fa;
+    --bs-gray-200: #e9ecef;
+    --bs-gray-300: #dee2e6;
+    --bs-gray-400: #ced4da;
+    --bs-gray-500: #adb5bd;
+    --bs-gray-600: #6c757d;
+    --bs-gray-700: #495057;
+    --bs-gray-800: #343a40;
+    --bs-gray-900: #212529;
+    --bs-primary: #0d6efd;
+    --bs-secondary: #6c757d;
+    --bs-success: #198754;
+    --bs-info: #0dcaf0;
+    --bs-warning: #ffc107;
+    --bs-danger: #dc3545;
+    --bs-light: #f8f9fa;
+    --bs-dark: #212529;
+    --metric-gradient: linear-gradient(45deg, #0d6efd 0%, #6ea8fe 100%);
+}
+
+/* Dark theme overrides */
+[data-bs-theme="dark"] {
+    --bs-body-color: #dee2e6;
+    --bs-body-bg: #212529;
+    --bs-emphasis-color: #ffffff;
+    --bs-secondary-color: rgba(222, 226, 230, 0.75);
+    --bs-secondary-bg: #343a40;
+    --bs-tertiary-color: rgba(222, 226, 230, 0.5);
+    --bs-tertiary-bg: #2b3035;
+    --bs-primary-text-emphasis: #6ea8fe;
+    --bs-secondary-text-emphasis: #a7acb1;
+    --bs-success-text-emphasis: #75b798;
+    --bs-info-text-emphasis: #6edff6;
+    --bs-warning-text-emphasis: #ffda6a;
+    --bs-danger-text-emphasis: #ea868f;
+    --bs-light-text-emphasis: #f8f9fa;
+    --bs-dark-text-emphasis: #dee2e6;
+    --bs-primary-bg-subtle: #031633;
+    --bs-secondary-bg-subtle: #161719;
+    --bs-success-bg-subtle: #051b11;
+    --bs-info-bg-subtle: #032830;
+    --bs-warning-bg-subtle: #332701;
+    --bs-danger-bg-subtle: #2c0b0e;
+    --bs-light-bg-subtle: #343a40;
+    --bs-dark-bg-subtle: #1a1d20;
+    --bs-primary-border-subtle: #084298;
+    --bs-secondary-border-subtle: #41464b;
+    --bs-success-border-subtle: #0f5132;
+    --bs-info-border-subtle: #087990;
+    --bs-warning-border-subtle: #997404;
+    --bs-danger-border-subtle: #842029;
+    --bs-light-border-subtle: #495057;
+    --bs-dark-border-subtle: #343a40;
+    --bs-heading-color: #ffffff;
+    --bs-link-color: #6ea8fe;
+    --bs-link-hover-color: #8bb9fe;
+    --bs-code-color: #e685b5;
+    --bs-border-color: #495057;
+    --bs-border-color-translucent: rgba(255, 255, 255, 0.15);
+}
+
+/* Apply dark theme by default */
+html {
+    color-scheme: dark;
+}
+
+body {
+    background-color: #212529;
+    color: #dee2e6;
+}
+
+/* Card styling for dark theme */
+.card:not(.bg-gradient-primary):not(.bg-gradient-secondary):not(.bg-gradient-success):not(.bg-gradient-danger):not(.bg-gradient-warning):not(.bg-gradient-info):not(.bg-gradient-dark):not(.bg-gradient-light) {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #dee2e6;
+}
+
+.card-header:not(.bg-gradient-primary):not(.bg-gradient-secondary):not(.bg-gradient-success):not(.bg-gradient-danger):not(.bg-gradient-warning):not(.bg-gradient-info):not(.bg-gradient-dark):not(.bg-gradient-light) {
+    background-color: #495057;
+    border-bottom-color: #6c757d;
+    color: #ffffff;
+}
+
+.card-body {
+    color: #dee2e6;
+}
+
+/* Ensure card-body in gradient cards doesn't override the gradient */
+.card.bg-gradient-primary .card-body,
+.card.bg-gradient-secondary .card-body,
+.card.bg-gradient-success .card-body,
+.card.bg-gradient-danger .card-body,
+.card.bg-gradient-warning .card-body,
+.card.bg-gradient-info .card-body,
+.card.bg-gradient-dark .card-body,
+.card.bg-gradient-light .card-body {
+    background-color: transparent !important;
+}
+
+/* Table styling for dark theme */
+.table {
+    color: #dee2e6;
+}
+
+.table-dark {
+    --bs-table-bg: #212529;
+    --bs-table-striped-bg: #2c3034;
+    --bs-table-active-bg: #373b3e;
+    --bs-table-hover-bg: #323539;
+    color: #dee2e6;
+}
+
+/* Navigation styling */
+.navbar-dark {
+    background-color: #343a40 !important;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.navbar-dark .navbar-nav .nav-link:hover {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Accordion styling for dark theme */
+.accordion {
+    --bs-accordion-bg: #343a40;
+    --bs-accordion-border-color: #495057;
+    --bs-accordion-btn-bg: #495057;
+    --bs-accordion-btn-color: #dee2e6;
+    --bs-accordion-active-bg: #495057;
+    --bs-accordion-active-color: #ffffff;
+}
+
+.accordion-button {
+    background-color: #495057;
+    color: #dee2e6;
+    border-color: #6c757d;
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: #6c757d;
+    color: #ffffff;
+}
+
+.accordion-body {
+    background-color: #343a40;
+    color: #dee2e6;
+}
+
+/* Button styling */
+.btn-primary {
+    --bs-btn-bg: #0d6efd;
+    --bs-btn-border-color: #0d6efd;
+    --bs-btn-hover-bg: #0b5ed7;
+    --bs-btn-hover-border-color: #0a58ca;
+    --bs-btn-active-bg: #0a58ca;
+    --bs-btn-active-border-color: #0a53be;
+}
+
+.btn-secondary {
+    --bs-btn-bg: #6c757d;
+    --bs-btn-border-color: #6c757d;
+    --bs-btn-hover-bg: #5c636a;
+    --bs-btn-hover-border-color: #565e64;
+    --bs-btn-active-bg: #565e64;
+    --bs-btn-active-border-color: #51585e;
+}
+
+.btn-outline-success {
+    background: var(--metric-gradient) !important;
+    border: none !important;
+    color: #fff !important;
+}
+
+.btn-outline-success:hover {
+    background: linear-gradient(45deg, #0b5ed7 0%, #5b9afe 100%) !important;
+    color: #fff !important;
+}
+
+.btn-outline-success:active,
+.btn-outline-success:focus {
+    background: linear-gradient(45deg, #0a58ca 0%, #4a8afe 100%) !important;
+    color: #fff !important;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
+}
+
+/* Form controls */
+.form-control {
+    background-color: #495057;
+    border-color: #6c757d;
+    color: #dee2e6;
+}
+
+.form-control:focus {
+    background-color: #495057;
+    border-color: #86b7fe;
+    color: #dee2e6;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.form-select {
+    background-color: #495057;
+    border-color: #6c757d;
+    color: #dee2e6;
+}
+
+/* Modal styling */
+.modal-content {
+    background-color: #343a40;
+    color: #dee2e6;
+}
+
+.modal-header {
+    border-bottom-color: #495057;
+}
+
+.modal-footer {
+    border-top-color: #495057;
+}
+
+/* Alert styling */
+.alert-info {
+    --bs-alert-bg: #0f2537;
+    --bs-alert-border-color: #087990;
+    --bs-alert-color: #6edff6;
+}
+
+.alert-warning {
+    --bs-alert-bg: #332701;
+    --bs-alert-border-color: #997404;
+    --bs-alert-color: #ffda6a;
+}
+
+.alert-success {
+    --bs-alert-bg: #051b11;
+    --bs-alert-border-color: #0f5132;
+    --bs-alert-color: #75b798;
+}
+
+.alert-danger {
+    --bs-alert-bg: #2c0b0e;
+    --bs-alert-border-color: #842029;
+    --bs-alert-color: #ea868f;
+}
+
+/* Progress bars */
+.progress {
+    background-color: #495057;
+}
+
+/* Dropdown styling */
+.dropdown-menu {
+    background-color: #343a40;
+    border-color: #495057;
+}
+
+.dropdown-item {
+    color: #dee2e6;
+}
+
+.dropdown-item:hover {
+    background-color: #495057;
+    color: #ffffff;
+}
+
+/* Badge styling */
+.badge {
+    color: #000;
+}
+
+.badge.bg-primary {
+    color: #fff;
+}
+
+.badge.bg-secondary {
+    color: #fff;
+}
+
+.badge.bg-success {
+    background: var(--metric-gradient) !important;
+    color: #fff !important;
+}
+
+.badge.bg-danger {
+    color: #fff;
+}
+
+.badge.bg-warning {
+    background: var(--metric-gradient) !important;
+    color: #fff !important;
+}
+
+.badge.bg-info {
+    background: var(--metric-gradient) !important;
+    color: #fff !important;
+}
+
+/* Text colors for dark theme */
+.text-muted {
+    color: #6c757d !important;
+}
+
+.text-primary {
+    color: #6ea8fe !important;
+}
+
+.text-success {
+    color: #75b798 !important;
+}
+
+h3.text-success, span.text-success {
+    background: var(--metric-gradient) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    font-weight: bold !important;
+}
+
+.text-info {
+    color: #6edff6 !important;
+}
+
+.text-warning {
+    color: #ffda6a !important;
+}
+
+h3.text-warning {
+    background: var(--metric-gradient) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    font-weight: bold !important;
+}
+
+.text-danger {
+    color: #ea868f !important;
+}
+
+h3.text-danger, span.text-danger {
+    background: var(--metric-gradient) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    font-weight: bold !important;
+}
+
+/* Chart container styling */
+.chart-container {
+    background-color: #343a40;
+    border-radius: 0.375rem;
+    padding: 1rem;
+}
+
+/* Ensure proper contrast for all text */
+h1, h2, h3, h4, h5, h6 {
+    color: #ffffff;
+}
+
+p, span, div {
+    color: #dee2e6;
+}
+
+/* Input group styling */
+.input-group-text {
+    background-color: #495057;
+    border-color: #6c757d;
+    color: #dee2e6;
+}
+
+/* List group styling */
+.list-group-item {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #dee2e6;
+}
+
+.list-group-item:hover {
+    background-color: #495057;
+}
+
+/* Spinner styling */
+.spinner-border {
+    color: #6ea8fe;
+}
+
+/* Ensure all borders are visible in dark theme */
+.border {
+    border-color: #495057 !important;
+}
+
+.border-top {
+    border-top-color: #495057 !important;
+}
+
+.border-bottom {
+    border-bottom-color: #495057 !important;
+}
+
+.border-left {
+    border-left-color: #495057 !important;
+}
+
+.border-right {
+    border-right-color: #495057 !important;
+}
+
+/* Layout fixes */
+.sidebar {
+    position: fixed;
+    top: 60px;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    padding: 48px 0 0;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+    width: 16.666667%; /* col-md-2 equivalent */
+}
+
+@media (max-width: 767.98px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+}
+
+/* Footer positioning fix */
+footer {
+    margin-left: 16.666667%; /* Same as sidebar width for md and up */
+    background-color: #343a40 !important;
+}
+
+@media (max-width: 767.98px) {
+    footer {
+        margin-left: 0;
+    }
+}
+
+/* Main content area adjustment */
+main {
+    margin-left: 16.666667%; /* Same as sidebar width */
+    padding-top: 20px;
+}
+
+@media (max-width: 767.98px) {
+    main {
+        margin-left: 0;
+    }
+}
+
+/* Bootstrap Gradient Support for Dark Theme */
+.bg-gradient-primary,
+.bg-gradient-secondary,
+.bg-gradient-success,
+.bg-gradient-danger,
+.bg-gradient-warning,
+.bg-gradient-info,
+.bg-gradient-dark,
+.bg-gradient-light {
+    background: var(--metric-gradient) !important;
+    color: #ffffff !important;
+}
+
+/* Card styling for dark theme */
+.card.bg-gradient-primary,
+.card.bg-gradient-secondary,
+.card.bg-gradient-success,
+.card.bg-gradient-danger,
+.card.bg-gradient-warning,
+.card.bg-gradient-info,
+.card.bg-gradient-dark,
+.card.bg-gradient-light {
+    background: var(--metric-gradient) !important;
+    border: none !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Ensure metric cards maintain proper gradient styling */
+.card.bg-gradient-primary .card-body,
+.card.bg-gradient-secondary .card-body,
+.card.bg-gradient-success .card-body,
+.card.bg-gradient-danger .card-body,
+.card.bg-gradient-warning .card-body,
+.card.bg-gradient-info .card-body,
+.card.bg-gradient-dark .card-body,
+.card.bg-gradient-light .card-body {
+    background: transparent !important;
+    color: #ffffff !important;
+}
+
+/* Override dark theme backgrounds */
+[data-bs-theme="dark"] .card.bg-gradient-primary,
+[data-bs-theme="dark"] .card.bg-gradient-secondary,
+[data-bs-theme="dark"] .card.bg-gradient-success,
+[data-bs-theme="dark"] .card.bg-gradient-danger,
+[data-bs-theme="dark"] .card.bg-gradient-warning,
+[data-bs-theme="dark"] .card.bg-gradient-info,
+[data-bs-theme="dark"] .card.bg-gradient-dark,
+[data-bs-theme="dark"] .card.bg-gradient-light {
+    background: var(--metric-gradient) !important;
+    color: #ffffff !important;
+}
+
+/* Ensure all text in gradient cards is white */
+[class*="bg-gradient-"] h1,
+[class*="bg-gradient-"] h2,
+[class*="bg-gradient-"] h3,
+[class*="bg-gradient-"] h4,
+[class*="bg-gradient-"] h5,
+[class*="bg-gradient-"] h6,
+[class*="bg-gradient-"] p,
+[class*="bg-gradient-"] span,
+[class*="bg-gradient-"] div,
+[class*="bg-gradient-"] i {
+    color: #ffffff !important;
+} 

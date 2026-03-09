@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Jobs - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item active">Batch Jobs</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-clock-history"></i> Batch Job Management</h1>
+            <div class="text-muted">
+                <i class="bi bi-people-fill"></i> Team: {{ team.name }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scheduler Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-header">
+                <h5><i class="bi bi-gear"></i> Background Scheduler Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                {% if scheduler_status.scheduler_running %}
+                                    <i class="bi bi-play-circle-fill text-success fs-1"></i>
+                                {% else %}
+                                    <i class="bi bi-stop-circle-fill text-danger fs-1"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h4>
+                                    {% if scheduler_status.scheduler_running %}
+                                        <span class="text-success">Running</span>
+                                    {% else %}
+                                        <span class="text-danger">Stopped</span>
+                                    {% endif %}
+                                </h4>
+                                <p class="text-muted mb-0">Background scheduler is {{ 'running' if scheduler_status.scheduler_running else 'stopped' }}</p>
+                                <button id="refreshSchedulerStatusBtn" class="btn btn-outline-info btn-sm mt-3" type="button">
+                                    <i class="bi bi-arrow-clockwise"></i> Check Scheduler Status
+                                </button>
+                                <span id="schedulerStatusMsg" class="ms-2"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Scheduled Jobs:</h6>
+                        {% if scheduler_status.jobs %}
+                            {% for job in scheduler_status.jobs %}
+                            <div class="mb-2">
+                                <strong>{{ job.name }}</strong><br>
+                                <small class="text-muted">
+                                    Next run: 
+                                    {% if job.next_run %}
+                                        {{ job.next_run }}
+                                    {% else %}
+                                        Not scheduled
+                                    {% endif %}
+                                </small>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No scheduled jobs</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Manual Job Triggers -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-play-circle"></i> Manual Job Triggers</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <i class="bi bi-download display-4"></i>
+                                <h5 class="mt-2">Fetch Metrics</h5>
+                                <p>Trigger immediate metrics collection from all configured tools</p>
+                                <form method="POST" action="{{ url_for('main.trigger_batch_job') }}" class="d-inline">
+                                    <input type="hidden" name="job_type" value="metrics_fetch">
+                                    <button type="submit" class="btn btn-light" onclick="return confirm('Trigger metrics fetch job now?')">
+                                        <i class="bi bi-play"></i> Trigger Now
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body text-center">
+                                <i class="bi bi-trash display-4"></i>
+                                <h5 class="mt-2">Cleanup Old Data</h5>
+                                <p>Remove old audit records and expired metrics data</p>
+                                <form method="POST" action="{{ url_for('main.trigger_batch_job') }}" class="d-inline">
+                                    <input type="hidden" name="job_type" value="cleanup">
+                                    <button type="submit" class="btn btn-dark" onclick="return confirm('Trigger cleanup job now?')">
+                                        <i class="bi bi-play"></i> Trigger Now
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Batch Job Configuration -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-sliders"></i> Batch Job Configuration</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('main.update_batch_config') }}">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Metrics Fetch Interval (Hours)</label>
+                                <input type="number" class="form-control" name="metrics_fetch_interval_hours" 
+                                       value="{{ configs.metrics_fetch_interval_hours.value if configs.metrics_fetch_interval_hours else '24' }}"
+                                       min="1" max="168">
+                                <small class="text-muted">How often to fetch metrics automatically</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Incremental Fetch Window (Hours)</label>
+                                <input type="number" class="form-control" name="incremental_fetch_hours" 
+                                       value="{{ configs.incremental_fetch_hours.value if configs.incremental_fetch_hours else '25' }}"
+                                       min="1" max="720">
+                                <small class="text-muted">How many hours of data to fetch incrementally</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Auto Fetch Enabled</label>
+                                <select class="form-select" name="metrics_fetch_enabled">
+                                    <option value="true" {{ 'selected' if configs.metrics_fetch_enabled and configs.metrics_fetch_enabled.value == 'true' else '' }}>
+                                        Enabled
+                                    </option>
+                                    <option value="false" {{ 'selected' if configs.metrics_fetch_enabled and configs.metrics_fetch_enabled.value == 'false' else '' }}>
+                                        Disabled
+                                    </option>
+                                </select>
+                                <small class="text-muted">Enable/disable automatic metrics fetching</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Update Configuration
+                        </button>
+                        
+                        <div class="form-check form-check-inline ms-3">
+                            <input class="form-check-input" type="checkbox" name="restart_scheduler" value="true" id="restartScheduler">
+                            <label class="form-check-label" for="restartScheduler">
+                                Restart scheduler to apply changes immediately
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Batch Jobs -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-list-check"></i> Recent Batch Jobs</h5>
+                <div>
+                    <small class="text-muted me-3">Last 20 job executions (team-specific and system-wide)</small>
+                    <button class="btn btn-sm btn-outline-primary" onclick="loadBatchJobs()" title="Refresh batch jobs">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Loading indicator -->
+                <div id="loading-indicator" class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading batch jobs...</p>
+                </div>
+                
+                <!-- Table column descriptions -->
+                <!--
+                Job ID: Unique identifier for the batch job (shortened for display)
+                Type: The type of batch job (e.g., metrics fetch, cleanup, sync)
+                Status: Current status of the job (running, completed, failed, cancelled)
+                Start Time: When the job started (date and time)
+                Duration: How long the job took (seconds, minutes, or hours)
+                Records: Number of records processed, and/or metrics collected
+                Details: Button to view more info: errors, summary, or job metadata
+                Actions: Actions you can take (e.g., refresh/retry the job)
+                -->
+                <div id="batch-jobs-table" class="table-responsive" style="display: none;">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Job ID</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Start Time</th>
+                                <th>Duration</th>
+                                <th>Records</th>
+                                <th>Details</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="batch-jobs-tbody">
+                            <!-- Data will be populated via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- No data indicator -->
+                <div id="no-data-indicator" class="text-center py-4" style="display: none;">
+                    <i class="bi bi-clock-history display-1 text-muted"></i>
+                    <h6 class="mt-2">No batch jobs found</h6>
+                    <p class="text-muted">Batch jobs will appear here once they start running.</p>
+                </div>
+                
+                <!-- Error indicator -->
+                <div id="error-indicator" class="text-center py-4" style="display: none;">
+                    <i class="bi bi-exclamation-triangle display-1 text-danger"></i>
+                    <h6 class="mt-2 text-danger">Error loading batch jobs</h6>
+                    <p class="text-muted" id="error-message">Please try refreshing the page.</p>
+                    <button class="btn btn-primary" onclick="loadBatchJobs()">
+                        <i class="bi bi-arrow-clockwise"></i> Retry
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Team ID for API calls
+const teamId = {{ team.id }};
+
+// Initialize tooltips
+function initializeTooltips() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+}
+
+// Format date for display
+function formatDate(dateString) {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    return date.toLocaleString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    });
+}
+
+// Format duration in seconds
+function formatDuration(seconds) {
+    if (!seconds) return '-';
+    if (seconds < 60) return Math.round(seconds) + 's';
+    if (seconds < 3600) return Math.round(seconds / 60) + 'm';
+    return Math.round(seconds / 3600) + 'h';
+}
+
+// Get status badge HTML
+function getStatusBadge(status) {
+    const statusClasses = {
+        'completed': 'bg-success',
+        'failed': 'bg-danger',
+        'running': 'bg-warning',
+        'cancelled': 'bg-secondary'
+    };
+    const badgeClass = statusClasses[status] || 'bg-secondary';
+    return `<span class="badge ${badgeClass}">${status}</span>`;
+}
+
+// Load batch jobs data from API
+async function loadBatchJobs() {
+    try {
+        // Show loading indicator
+        document.getElementById('loading-indicator').style.display = 'block';
+        document.getElementById('batch-jobs-table').style.display = 'none';
+        document.getElementById('no-data-indicator').style.display = 'none';
+        document.getElementById('error-indicator').style.display = 'none';
+        
+        // Fetch data from API
+        const response = await fetch(`/api/batch-jobs/${teamId}?limit=20`);
+        const data = await response.json();
+        
+        // Hide loading indicator
+        document.getElementById('loading-indicator').style.display = 'none';
+        
+        if (!response.ok) {
+            throw new Error(data.error || 'Failed to load batch jobs');
+        }
+        
+        if (data.success && data.jobs && data.jobs.length > 0) {
+            // Populate table
+            populateBatchJobsTable(data.jobs);
+            document.getElementById('batch-jobs-table').style.display = 'block';
+        } else {
+            // Show no data indicator
+            document.getElementById('no-data-indicator').style.display = 'block';
+        }
+        
+    } catch (error) {
+        console.error('Error loading batch jobs:', error);
+        
+        // Hide loading indicator
+        document.getElementById('loading-indicator').style.display = 'none';
+        
+        // Show error indicator
+        document.getElementById('error-message').textContent = error.message;
+        document.getElementById('error-indicator').style.display = 'block';
+    }
+}
+
+// Populate the batch jobs table
+function populateBatchJobsTable(jobs) {
+    const tbody = document.getElementById('batch-jobs-tbody');
+    tbody.innerHTML = '';
+    jobs.forEach(job => {
+        const row = document.createElement('tr');
+        // Job ID
+        const jobId = (job.job_metadata && job.job_metadata.job_id)
+            ? job.job_metadata.job_id.substring(0, 8) + '...'
+            : (job.metadata && job.metadata.job_id)
+                ? job.metadata.job_id.substring(0, 8) + '...'
+                : job.id;
+        // System job indicator
+        const systemIndicator = job.is_system_job 
+            ? '<br><small class="text-muted">(System)</small>' 
+            : '';
+        // Records info
+        let recordsInfo = '';
+        if (job.records_processed) {
+            recordsInfo += `${job.records_processed} processed`;
+        }
+        const meta = job.job_metadata || job.metadata;
+        if (meta && meta.total_metrics_collected) {
+            recordsInfo += recordsInfo ? '<br>' : '';
+            recordsInfo += `${meta.total_metrics_collected} metrics`;
+        }
+        if (!recordsInfo) recordsInfo = '-';
+        // --- Details column logic ---
+        let detailsButton = '<span class="text-muted">-</span>';
+        if (job.error_message) {
+            detailsButton = `
+                <button class="btn btn-sm btn-outline-danger" 
+                        data-bs-toggle="tooltip" 
+                        title="${job.error_message.substring(0, 100)}...">
+                    <i class="bi bi-exclamation-triangle"></i> Error
+                </button>
+            `;
+        } else if (meta) {
+            // Build a summary for tooltip
+            let summary = [];
+            if (meta.collection_mode) summary.push(`Mode: ${meta.collection_mode}`);
+            if (meta.teams_successful !== undefined) summary.push(`Teams: ${meta.teams_successful}`);
+            if (meta.total_metrics_collected !== undefined) summary.push(`Metrics: ${meta.total_metrics_collected}`);
+            if (meta.errors && meta.errors.length > 0) summary.push(`Errors: ${meta.errors.length}`);
+            if (meta.tool_summary) {
+                const toolSummary = Object.entries(meta.tool_summary)
+                    .map(([tool, stats]) => `${tool}: ${stats.metrics || 0} metrics`)
+                    .join(', ');
+                summary.push(`Tools: ${toolSummary}`);
+            }
+            detailsButton = `
+                <button class="btn btn-sm btn-outline-info" 
+                        data-bs-toggle="tooltip" 
+                        title="${summary.join(' | ')}">
+                    <i class="bi bi-info-circle"></i> Info
+                </button>
+            `;
+        }
+        row.innerHTML = `
+            <td><small class="font-monospace">${jobId}</small></td>
+            <td>
+                <span class="badge bg-secondary">${job.job_type}</span>
+                ${systemIndicator}
+            </td>
+            <td>${getStatusBadge(job.status)}</td>
+            <td><small>${formatDate(job.start_time)}</small></td>
+            <td><small>${formatDuration(job.duration_seconds)}</small></td>
+            <td><small>${recordsInfo}</small></td>
+            <td>${detailsButton}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="refreshJob(${job.id})">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+    // Re-initialize tooltips for dynamically created content
+    initializeTooltips();
+}
+
+// Refresh specific job (placeholder function)
+function refreshJob(jobId) {
+    console.log('Refreshing job:', jobId);
+    // For now, just reload all jobs
+    loadBatchJobs();
+}
+
+// Auto-refresh functionality
+let autoRefreshInterval;
+
+function startAutoRefresh() {
+    autoRefreshInterval = setInterval(loadBatchJobs, 30000); // Refresh every 30 seconds
+}
+
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Load initial data
+    loadBatchJobs();
+    
+    // Start auto-refresh
+    startAutoRefresh();
+    
+    // Stop auto-refresh when page is hidden
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            stopAutoRefresh();
+        } else {
+            startAutoRefresh();
+        }
+    });
+
+    // Scheduler status refresh button logic
+    const refreshBtn = document.getElementById('refreshSchedulerStatusBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            fetch('/api/scheduler-status')
+                .then(res => res.json())
+                .then(data => {
+                    let msg = '';
+                    let icon = '';
+                    if (data.scheduler_running) {
+                        msg = '<span class="text-success">Scheduler is RUNNING</span>';
+                        icon = '<i class="bi bi-play-circle-fill text-success fs-1"></i>';
+                    } else {
+                        msg = '<span class="text-danger">Scheduler is STOPPED</span>';
+                        icon = '<i class="bi bi-stop-circle-fill text-danger fs-1"></i>';
+                    }
+                    document.querySelector('.card-body .me-3').innerHTML = icon;
+                    document.querySelector('.card-body h4').innerHTML = msg;
+                    document.querySelector('.card-body .text-muted.mb-0').textContent = `Background scheduler is ${data.scheduler_running ? 'running' : 'stopped'}`;
+                    // Update jobs list
+                    let jobsHtml = '';
+                    if (data.jobs && data.jobs.length > 0) {
+                        data.jobs.forEach(job => {
+                            jobsHtml += `<div class=\"mb-2\"><strong>${job.name}</strong><br><small class=\"text-muted\">Next run: ${job.next_run ? job.next_run : 'Not scheduled'}</small></div>`;
+                        });
+                    } else {
+                        jobsHtml = '<p class="text-muted">No scheduled jobs</p>';
+                    }
+                    document.querySelector('.card-body .col-md-6:last-child').innerHTML = '<h6>Scheduled Jobs:</h6>' + jobsHtml;
+                    // Show toast/alert
+                    const statusMsg = document.getElementById('schedulerStatusMsg');
+                    if (statusMsg) {
+                        statusMsg.innerHTML = msg;
+                        setTimeout(() => { statusMsg.innerHTML = ''; }, 3000);
+                    } else {
+                        alert(data.scheduler_running ? 'Scheduler is RUNNING' : 'Scheduler is STOPPED');
+                    }
+                })
+                .catch(err => {
+                    alert('Failed to fetch scheduler status.');
+                });
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,350 @@
+/* IBM Carbon Design Integration for Performance Insights */
+
+/* ========================================
+   Carbon Theme Customization
+   ======================================== */
+
+/* Override Carbon's default theme for our dark theme preference */
+:root {
+  /* Carbon Design Tokens - Dark Theme */
+  --cds-background: #161616;
+  --cds-background-hover: #262626;
+  --cds-background-selected: #393939;
+  --cds-layer-01: #262626;
+  --cds-layer-02: #393939;
+  --cds-layer-03: #525252;
+  --cds-field-01: #262626;
+  --cds-field-02: #393939;
+  --cds-text-primary: #f4f4f4;
+  --cds-text-secondary: #c6c6c6;
+  --cds-text-helper: #8d8d8d;
+  --cds-border-subtle: #393939;
+  --cds-border-strong: #6f6f6f;
+  --cds-interactive-01: #0f62fe;
+  --cds-interactive-02: #393939;
+  --cds-interactive-03: #0f62fe;
+  --cds-interactive-04: #0f62fe;
+  --cds-support-01: #da1e28;
+  --cds-support-02: #198038;
+  --cds-support-03: #f1c21b;
+  --cds-support-04: #0043ce;
+}
+
+/* ========================================
+   Layout Integration
+   ======================================== */
+
+/* Ensure Carbon components work well with our existing layout */
+.carbon-metrics-page {
+  background-color: var(--cds-background);
+  color: var(--cds-text-primary);
+  min-height: 100vh;
+}
+
+/* Sidebar integration */
+.carbon-sidebar {
+  background-color: var(--cds-layer-02);
+  border-right: 1px solid var(--cds-border-subtle);
+}
+
+/* Main content area */
+.carbon-main-content {
+  background-color: var(--cds-background);
+  padding: 2rem;
+}
+
+/* ========================================
+   Carbon Card Components
+   ======================================== */
+
+.bx--tile {
+  background-color: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  transition: all 0.15s ease;
+}
+
+.bx--tile:hover {
+  background-color: var(--cds-layer-02);
+}
+
+/* Metric tiles for dashboard */
+.carbon-metric-tile {
+  padding: 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.carbon-metric-tile--primary {
+  background: linear-gradient(135deg, #0f62fe 0%, #4589ff 100%);
+  color: white;
+}
+
+.carbon-metric-tile--success {
+  background: linear-gradient(135deg, #198038 0%, #42be65 100%);
+  color: white;
+}
+
+.carbon-metric-tile--warning {
+  background: linear-gradient(135deg, #f1c21b 0%, #ffdd00 100%);
+  color: #161616;
+}
+
+.carbon-metric-tile--error {
+  background: linear-gradient(135deg, #da1e28 0%, #ff6b6b 100%);
+  color: white;
+}
+
+.carbon-metric-tile--info {
+  background: linear-gradient(135deg, #0043ce 0%, #4589ff 100%);
+  color: white;
+}
+
+.carbon-metric-value {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.carbon-metric-label {
+  font-size: 0.875rem;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.carbon-metric-icon {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-size: 1.5rem;
+  opacity: 0.7;
+}
+
+/* ========================================
+   Carbon Data Table Enhancement
+   ======================================== */
+
+.bx--data-table {
+  background-color: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+}
+
+.bx--data-table thead th {
+  background-color: var(--cds-layer-02);
+  color: var(--cds-text-primary);
+  font-weight: 600;
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+.bx--data-table tbody tr {
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+.bx--data-table tbody tr:hover {
+  background-color: var(--cds-layer-hover);
+}
+
+.bx--data-table td {
+  color: var(--cds-text-primary);
+  padding: 1rem;
+}
+
+/* ========================================
+   Carbon Accordion Integration
+   ======================================== */
+
+.bx--accordion {
+  background-color: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.bx--accordion__heading {
+  background-color: var(--cds-layer-02);
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+.bx--accordion__title {
+  color: var(--cds-text-primary);
+  font-weight: 600;
+}
+
+.bx--accordion__content {
+  background-color: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+  padding: 1.5rem;
+}
+
+/* ========================================
+   Carbon Grid System
+   ======================================== */
+
+.bx--grid {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.bx--row {
+  margin-left: -0.5rem;
+  margin-right: -0.5rem;
+}
+
+.bx--col {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+/* ========================================
+   Chart Container Integration
+   ======================================== */
+
+.carbon-chart-container {
+  background-color: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.carbon-chart-title {
+  color: var(--cds-text-primary);
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ========================================
+   Carbon Button Integration
+   ======================================== */
+
+.bx--btn--primary {
+  background-color: var(--cds-interactive-01);
+  border-color: var(--cds-interactive-01);
+  color: white;
+}
+
+.bx--btn--secondary {
+  background-color: var(--cds-interactive-02);
+  border-color: var(--cds-border-strong);
+  color: var(--cds-text-primary);
+}
+
+.bx--btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ========================================
+   Responsive Adaptations
+   ======================================== */
+
+@media (max-width: 768px) {
+  .carbon-main-content {
+    padding: 1rem;
+  }
+  
+  .carbon-metric-tile {
+    padding: 1rem;
+  }
+  
+  .carbon-metric-value {
+    font-size: 2rem;
+  }
+}
+
+/* ========================================
+   Animation and Transitions
+   ======================================== */
+
+.carbon-fade-in {
+  animation: carbonFadeIn 0.3s ease-in-out;
+}
+
+@keyframes carbonFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.carbon-slide-in {
+  animation: carbonSlideIn 0.4s ease-out;
+}
+
+@keyframes carbonSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ========================================
+   Integration with Existing Icons
+   ======================================== */
+
+.carbon-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+}
+
+/* ========================================
+   Carbon-specific Badge Styles
+   ======================================== */
+
+.carbon-badge--success {
+  background-color: var(--cds-support-02);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.carbon-badge--warning {
+  background-color: var(--cds-support-03);
+  color: var(--cds-background);
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.carbon-badge--error {
+  background-color: var(--cds-support-01);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.carbon-badge--info {
+  background-color: var(--cds-support-04);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+} 

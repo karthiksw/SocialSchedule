@@ -1,0 +1,1063 @@
+<!-- Main Dashboard Content for Team/Individual/Release/Sprint Views -->
+
+<!-- Dashboard Summary Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Lines of Code</h6>
+                        <h2 class="mb-0" data-metric="total_lines_of_code">{{ "{:,}".format(dashboard_data.total_lines_of_code or 0) }}</h2>
+                        <small>Aggregated across <span data-metric="repositories_analyzed">{{ dashboard_data.repositories_analyzed or 0 }}</span> selected repositories</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-code-slash" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Active Contributors</h6>
+                        <h2 class="mb-0" data-metric="active_contributors">{{ dashboard_data.active_contributors or 0 }}</h2>
+                        <small>Unique developers</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-people" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Pull Requests</h6>
+                        <h2 class="mb-0" data-metric="total_prs">{{ dashboard_data.total_pull_requests or 0 }}</h2>
+                        <small><span data-metric="avg_lines_per_pr">{{ dashboard_data.avg_lines_per_pr or 0 }}</span> avg lines/PR</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-git" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-warning text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Commits</h6>
+                        <h2 class="mb-0" data-metric="total_commits">{{ dashboard_data.total_commits or 0 }}</h2>
+                        <small>All repositories</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 1: TEAM OVERVIEW & BASIC METRICS
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6><i class="bi bi-bar-chart"></i> Technology Distribution</h6>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="View options">
+                        <input type="radio" class="btn-check" name="techViewOptions" id="techListView" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="techListView">
+                            <i class="bi bi-list-ul"></i> List
+                        </label>
+                        <input type="radio" class="btn-check" name="techViewOptions" id="techChartView" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="techChartView">
+                            <i class="bi bi-bar-chart"></i> Chart
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" data-section="technology_breakdown">
+                {% if dashboard_data.lines_by_technology %}
+                    <!-- Technology Table View -->
+                    <div id="techListContainer" class="tech-view-container">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">Technology</th>
+                                        <th scope="col" class="text-end">Lines of Code</th>
+                                        <th scope="col" class="text-end">Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% set total_lines = dashboard_data.lines_by_technology.values() | sum %}
+                                    {% for tech, lines in dashboard_data.lines_by_technology.items() %}
+                                    <tr>
+                                        <td><strong>{{ tech }}</strong></td>
+                                        <td class="text-end">{{ "{:,}".format(lines) }}</td>
+                                        <td class="text-end">
+                                            <span class="badge bg-primary">{{ "%.1f"|format((lines / total_lines * 100) if total_lines > 0 else 0) }}%</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <th scope="row">Total</th>
+                                        <th class="text-end">{{ "{:,}".format(total_lines) }}</th>
+                                        <th class="text-end"><span class="badge bg-success">100%</span></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart View -->
+                    <div id="techChartContainer" class="tech-view-container" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <small class="text-muted">Chart Type:</small>
+                            <select class="form-select form-select-sm" id="chartTypeSelector" style="width: auto;">
+                                <option value="doughnut">Doughnut Chart</option>
+                                <option value="pie">Pie Chart</option>
+                                <option value="bar">Bar Chart</option>
+                                <option value="horizontalBar">Horizontal Bar</option>
+                            </select>
+                        </div>
+                        <canvas id="technologyChart" style="max-height: 300px;"></canvas>
+                    </div>
+                    
+                    <script type="application/json" id="technologyData">
+                    {
+                        {% for tech, lines in dashboard_data.lines_by_technology.items() %}
+                        "{{ tech }}": {{ lines }}{% if not loop.last %},{% endif %}
+                        {% endfor %}
+                    }
+                    </script>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-code-slash display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No technology data available</p>
+                        <small class="text-muted">Configure repositories and collect metrics to see breakdown</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6><i class="bi bi-person-badge"></i> Team Contributors</h6>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Contributor view options">
+                        <input type="radio" class="btn-check" name="contributorViewOptions" id="contributorTableView" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="contributorTableView">
+                            <i class="bi bi-table"></i> Table
+                        </label>
+                        <input type="radio" class="btn-check" name="contributorViewOptions" id="contributorGridView" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="contributorGridView">
+                            <i class="bi bi-grid"></i> Grid
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" data-section="contributors_list">
+                {% if dashboard_data.contributor_names %}
+                    <!-- Table View -->
+                    <div id="contributorTableContainer" class="contributor-view-container" style="max-height: 350px; overflow-y: auto;">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead class="table-dark sticky-top">
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Contributor</th>
+                                        <th scope="col" class="text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for contributor in dashboard_data.contributor_names %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 24px; height: 24px;">
+                                                    <i class="bi bi-person text-white" style="font-size: 0.75rem;"></i>
+                                                </div>
+                                                <span class="fw-medium">{{ contributor }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-success">Active</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Grid View -->
+                    <div id="contributorGridContainer" class="contributor-view-container" style="display: none; max-height: 350px; overflow-y: auto;">
+                        <div class="row g-2">
+                            {% for contributor in dashboard_data.contributor_names %}
+                            <div class="col-lg-6 col-md-4 col-sm-6 mb-2">
+                                <div class="d-flex align-items-center p-2 rounded bg-dark-subtle">
+                                    <div class="me-2">
+                                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <i class="bi bi-person text-white"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <small class="fw-medium text-truncate d-block">{{ contributor }}</small>
+                                        <small class="text-muted">Active</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Summary Footer -->
+                    <div class="mt-3 pt-2 border-top">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <small class="text-muted">Total Contributors</small>
+                                <div class="fw-bold text-primary">{{ dashboard_data.contributor_names|length }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Active Period</small>
+                                <div class="fw-bold text-success">{{ selected_days or 30 }} days</div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4" style="height: 350px; display: flex; flex-direction: column; justify-content: center;">
+                        <i class="bi bi-people display-4 text-muted mb-3"></i>
+                        <h6 class="text-muted">No contributors found</h6>
+                        <p class="text-muted small mb-0">Collect GitHub metrics to see active contributors</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 2: DEVELOPMENT ACTIVITY METRICS
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6><i class="bi bi-git"></i> Pull Request Summary</h6>
+            </div>
+            <div class="card-body" data-section="pr_status">
+                <div class="table-responsive">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <td><i class="bi bi-check-circle text-success me-2"></i><strong>Merged/Approved</strong></td>
+                                <td class="text-end">
+                                    <h4 class="text-success mb-0" data-metric="approved_prs">{{ dashboard_data.approved_prs or 0 }}</h4>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-x-circle text-danger me-2"></i><strong>Rejected/Closed</strong></td>
+                                <td class="text-end">
+                                    <h4 class="text-danger mb-0" data-metric="rejected_prs">{{ dashboard_data.rejected_prs or 0 }}</h4>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-clock text-warning me-2"></i><strong>Pending</strong></td>
+                                <td class="text-end">
+                                    <h4 class="text-warning mb-0" data-metric="pending_prs">{{ (dashboard_data.total_pull_requests or 0) - (dashboard_data.approved_prs or 0) - (dashboard_data.rejected_prs or 0) }}</h4>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="border-top">
+                            <tr>
+                                <th scope="row"><i class="bi bi-graph-up me-2"></i><strong>Total PRs</strong></th>
+                                <th class="text-end">
+                                    <h4 class="text-primary mb-0" data-metric="total_prs">{{ dashboard_data.total_pull_requests or 0 }}</h4>
+                                </th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% if not dashboard_data.total_pull_requests %}
+                    <div class="text-center mt-3">
+                        <small class="text-muted">No pull request data available for selected period</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6><i class="bi bi-trophy"></i> Top Committers</h6>
+            </div>
+            <div class="card-body" data-section="top_committers">
+                {% if dashboard_data.top_committers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Developer</th>
+                                    <th scope="col" class="text-end">Commits</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for committer, count in dashboard_data.top_committers.items() %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><strong>{{ committer }}</strong></td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ count }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-trophy display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No commit data available</p>
+                        <small class="text-muted">Collect GitHub metrics to see top committers</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 3: QUALITY METRICS (First Row)
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Pull Request Quality
+                </h5>
+                <span class="badge bg-info">Quality Metrics</span>
+            </div>
+            <div class="card-body">
+                {% if github_data and github_data.pull_request_quality %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-users me-1"></i>Review Metrics</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Reviewers per PR</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ github_data.pull_request_quality.review_metrics.avg_reviewers_per_pr or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Time to First Review</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">{{ github_data.pull_request_quality.review_metrics.avg_time_to_first_review_hours or 0 }}h</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>PRs with Reviews</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ github_data.pull_request_quality.review_metrics.prs_with_reviews or 0 }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-comments me-1"></i>Discussion Metrics</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Comments per PR</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ github_data.pull_request_quality.comment_metrics.avg_comments_per_pr or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Light Discussion (0-2)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ github_data.pull_request_quality.comment_metrics.discussion_depth.light or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Heavy Discussion (8+)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">{{ github_data.pull_request_quality.comment_metrics.discussion_depth.heavy or 0 }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-clock me-1"></i>Timing & Rejection</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Merge Time</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ github_data.pull_request_quality.timing_metrics.avg_merge_time_hours or 0 }}h</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Rejection Rate</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">{{ github_data.pull_request_quality.rejection_metrics.rejection_rate or 0 }}%</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Success Rate</td>
+                                    <td class="text-end">
+                                        {% set success_rate = 100 - (github_data.pull_request_quality.rejection_metrics.rejection_rate or 0) %}
+                                        <span class="badge bg-success">{{ success_rate }}%</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-line display-4 text-muted mb-3"></i>
+                        <h6 class="text-muted">No PR Quality Data Available</h6>
+                        <p class="text-muted small mb-0">
+                            {% if not github_data %}
+                            GitHub data is not available for this time period.
+                            {% else %}
+                            PR quality metrics have not been collected yet.
+                            {% endif %}
+                        </p>
+                        <small class="text-muted">Try running the backfill script or collecting fresh data.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-code me-2"></i>Code Quality & Complexity
+                </h5>
+                {% if github_data and github_data.code_quality %}
+                    {% set quality_score = github_data.code_quality.quality_score %}
+                    {% if quality_score == 'excellent' %}
+                        <span class="badge bg-success">{{ quality_score|title }}</span>
+                    {% elif quality_score == 'good' %}
+                        <span class="badge bg-info">{{ quality_score|title }}</span>
+                    {% elif quality_score == 'fair' %}
+                        <span class="badge bg-warning">{{ quality_score|title }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ quality_score|title }}</span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge bg-secondary">No Data</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if github_data and github_data.code_quality %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-layer-group me-1"></i>Commit Complexity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Large Commits (>500 lines)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">{{ github_data.code_quality.complexity_indicators.large_commits or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Medium Commits (50-500 lines)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ github_data.code_quality.complexity_indicators.medium_commits or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Small Commits (<50 lines)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ github_data.code_quality.complexity_indicators.small_commits or 0 }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-tags me-1"></i>Commit Patterns</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Feature Commits</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ github_data.code_quality.commit_patterns.feature_commits or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Bug Fix Commits</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ github_data.code_quality.commit_patterns.fix_commits or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Refactor Commits</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">{{ github_data.code_quality.commit_patterns.refactor_commits or 0 }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-sync-alt me-1"></i>Code Churn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Files per Commit</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">{{ "%.1f"|format(github_data.code_quality.code_churn.avg_files_per_commit or 0) }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Max Files in Commit</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ github_data.code_quality.code_churn.max_files_in_commit or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Repositories Analyzed</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-primary">{{ github_data.code_quality.code_churn.total_repositories or 0 }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-code display-4 text-muted mb-3"></i>
+                        <h6 class="text-muted">No Code Quality Data Available</h6>
+                        <p class="text-muted small mb-0">Code quality metrics have not been collected yet.</p>
+                        <small class="text-muted">Collect GitHub metrics to see code quality analysis.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 4: FREQUENCY & PATTERN METRICS
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-area me-2"></i>Code Frequency
+                </h5>
+                {% if github_data and github_data.code_frequency %}
+                    {% set trend = github_data.code_frequency.activity_trend %}
+                    {% if trend == 'increasing' %}
+                        <span class="badge bg-success"><i class="fas fa-arrow-up"></i> {{ trend|title }}</span>
+                    {% elif trend == 'decreasing' %}
+                        <span class="badge bg-warning"><i class="fas fa-arrow-down"></i> {{ trend|title }}</span>
+                    {% else %}
+                        <span class="badge bg-info"><i class="fas fa-minus"></i> {{ trend|title }}</span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge bg-secondary">No Data</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if github_data and github_data.code_frequency %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-calendar-alt me-1"></i>Yearly Activity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Lines Added</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ "{:,}".format(github_data.code_frequency.total_additions_year or 0) }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Lines Deleted</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">{{ "{:,}".format(github_data.code_frequency.total_deletions_year or 0) }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Net Change</td>
+                                    <td class="text-end">
+                                        {% set net_change = github_data.code_frequency.net_lines_year or 0 %}
+                                        <span class="badge {% if net_change >= 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                            {{ "{:,}".format(net_change) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-chart-line me-1"></i>Weekly Averages</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Additions/Week</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ "{:,.0f}".format(github_data.code_frequency.avg_weekly_additions or 0) }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Avg Deletions/Week</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">{{ "{:,.0f}".format(github_data.code_frequency.avg_weekly_deletions or 0) }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Repositories</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">{{ github_data.code_frequency.repositories_analyzed or 0 }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        {% if github_data.code_frequency.recent_activity %}
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-clock me-1"></i>Recent Activity (Last 4 Weeks)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Added</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ "{:,}".format(github_data.code_frequency.recent_activity.total_additions or 0) }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Deleted</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">{{ "{:,}".format(github_data.code_frequency.recent_activity.total_deletions or 0) }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Weekly Avg</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">{{ "{:,.0f}".format(github_data.code_frequency.recent_activity.avg_weekly_activity or 0) }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-area display-4 text-muted mb-3"></i>
+                        <h6 class="text-muted">No Code Frequency Data Available</h6>
+                        <p class="text-muted small mb-0">Code frequency metrics have not been collected yet.</p>
+                        <small class="text-muted">Collect GitHub metrics to see code frequency analysis.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>File Change Patterns
+                </h5>
+                {% if github_data and github_data.file_change_patterns %}
+                    {% set burden = github_data.file_change_patterns.hotspot_analysis.maintenance_burden %}
+                    {% if burden == 'high' %}
+                        <span class="badge bg-danger">High Maintenance</span>
+                    {% elif burden == 'medium' %}
+                        <span class="badge bg-warning">Medium Maintenance</span>
+                    {% else %}
+                        <span class="badge bg-success">Low Maintenance</span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge bg-secondary">No Data</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if github_data and github_data.file_change_patterns %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-edit me-1"></i>Change Types</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Modifications</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ github_data.file_change_patterns.file_change_types.modifications or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Additions</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">{{ github_data.file_change_patterns.file_change_types.additions or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Deletions</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">{{ github_data.file_change_patterns.file_change_types.deletions or 0 }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-fire me-1"></i>Hotspot Analysis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>High Churn Files</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">{{ github_data.file_change_patterns.hotspot_analysis.high_churn_files or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Total Files</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">{{ github_data.file_change_patterns.hotspot_analysis.total_files or 0 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Churn Ratio</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ github_data.file_change_patterns.hotspot_analysis.churn_ratio or 0 }}%</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        {% if github_data.file_change_patterns.frequently_changed_files %}
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-list me-1"></i>Top Changed Files</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file_info in github_data.file_change_patterns.frequently_changed_files[:5] %}
+                                <tr>
+                                    <td class="text-truncate" style="max-width: 150px;" title="{{ file_info.file if file_info.file is defined else file_info[0] }}">
+                                        {% if file_info.file is defined %}
+                                            {{ file_info.file.split('/')[-1] }}
+                                        {% else %}
+                                            {{ file_info[0].split('/')[-1] }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">{{ file_info.changes if file_info.changes is defined else file_info[1] }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-alt display-4 text-muted mb-3"></i>
+                        <h6 class="text-muted">No File Change Data Available</h6>
+                        <p class="text-muted small mb-0">File change patterns have not been analyzed yet.</p>
+                        <small class="text-muted">Collect GitHub metrics to see file change analysis.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 5: CODE OWNERSHIP (Full Width)
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-md-12 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users-cog me-2"></i>Code Ownership Distribution
+                </h5>
+                {% if github_data and github_data.code_ownership %}
+                    {% set risk = github_data.code_ownership.bus_factor.risk_score %}
+                    {% if risk == 'high' %}
+                        <span class="badge bg-danger"><i class="fas fa-exclamation-triangle"></i> High Risk</span>
+                    {% elif risk == 'medium' %}
+                        <span class="badge bg-warning"><i class="fas fa-exclamation-circle"></i> Medium Risk</span>
+                    {% else %}
+                        <span class="badge bg-success"><i class="fas fa-check-circle"></i> Low Risk</span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge bg-secondary">No Data</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if github_data and github_data.code_ownership %}
+                    <div class="row">
+                        <!-- Top Contributors Table -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-primary"><i class="fas fa-user-friends me-1"></i>Top Contributors</h6>
+                            {% if github_data.code_ownership.contributors_summary %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-borderless text-light">
+                                        <thead>
+                                            <tr class="border-bottom border-secondary">
+                                                <th>Contributor</th>
+                                                <th class="text-center">Contributions</th>
+                                                <th class="text-center">%</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for contributor, data in github_data.code_ownership.contributors_summary.items()[:5] %}
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-medium">{{ contributor }}</div>
+                                                </td>
+                                                <td class="text-center">
+                                                    <small class="text-muted">{{ data.total_contributions }}</small>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-primary">{{ data.percentage }}%</span>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <small class="text-muted">No contributor data available</small>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Bus Factor Analysis Table -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-primary"><i class="fas fa-shield-alt me-1"></i>Bus Factor Analysis</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-borderless text-light">
+                                    <tbody>
+                                        <tr>
+                                            <td>Critical Files</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-danger">{{ github_data.code_ownership.bus_factor.critical_files_count or 0 }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Ownership Concentration</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-warning">{{ github_data.code_ownership.bus_factor.ownership_concentration or 0 }}%</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Risk Assessment</td>
+                                            <td class="text-end">
+                                                {% set risk_score = github_data.code_ownership.bus_factor.risk_score %}
+                                                <span class="badge {% if risk_score == 'high' %}bg-danger{% elif risk_score == 'medium' %}bg-warning{% else %}bg-success{% endif %}">
+                                                    {{ risk_score|title }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Collaboration Patterns Table -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-primary"><i class="fas fa-handshake me-1"></i>Collaboration Patterns</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-borderless text-light">
+                                    <tbody>
+                                        <tr>
+                                            <td>Cross-Developer Files</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-success">{{ github_data.code_ownership.collaboration_patterns.cross_developer_files or 0 }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Collaborative Developers</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-info">{{ github_data.code_ownership.collaboration_patterns.collaborative_developers|length or 0 }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Siloed Developers</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-warning">{{ github_data.code_ownership.collaboration_patterns.siloed_developers|length or 0 }}</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ownership Distribution Summary Table -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom border-secondary pb-2">
+                                <i class="fas fa-chart-pie me-1"></i>File Ownership Distribution Summary
+                            </h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover text-light">
+                                    <thead class="border-bottom border-secondary">
+                                        <tr>
+                                            <th><i class="fas fa-crown me-1"></i>Primary Owners</th>
+                                            <th class="text-center"><i class="fas fa-share-alt me-1"></i>Shared Ownership</th>
+                                            <th class="text-center"><i class="fas fa-question-circle me-1"></i>Orphaned Files</th>
+                                            <th class="text-center">Total Files</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-success fs-6">{{ github_data.code_ownership.ownership_distribution.primary_owners.keys()|length or 0 }}</span>
+                                                <small class="text-muted ms-2">Files with clear owners</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-info fs-6">{{ github_data.code_ownership.ownership_distribution.shared_ownership.keys()|length or 0 }}</span>
+                                                <small class="text-muted d-block">Shared files</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-warning fs-6">{{ github_data.code_ownership.ownership_distribution.orphaned_files|length or 0 }}</span>
+                                                <small class="text-muted d-block">No clear owner</small>
+                                            </td>
+                                            <td class="text-center">
+                                                {% set total_files = (github_data.code_ownership.ownership_distribution.primary_owners.keys()|length or 0) + (github_data.code_ownership.ownership_distribution.shared_ownership.keys()|length or 0) + (github_data.code_ownership.ownership_distribution.orphaned_files|length or 0) %}
+                                                <span class="badge bg-primary fs-6">{{ total_files }}</span>
+                                                <small class="text-muted d-block">All tracked files</small>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-users-cog display-4 text-muted mb-3"></i>
+                        <h6 class="text-muted">No Code Ownership Data Available</h6>
+                        <p class="text-muted small mb-0">Code ownership metrics have not been collected yet.</p>
+                        <small class="text-muted">Collect GitHub metrics to see ownership analysis.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     JAVASCRIPT FOR VIEW SWITCHING
+     ============================================= -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Technology view switching
+    const techListView = document.getElementById('techListView');
+    const techChartView = document.getElementById('techChartView');
+    const techListContainer = document.getElementById('techListContainer');
+    const techChartContainer = document.getElementById('techChartContainer');
+
+    if (techListView && techChartView) {
+        techListView.addEventListener('change', function() {
+            if (this.checked) {
+                techListContainer.style.display = 'block';
+                techChartContainer.style.display = 'none';
+            }
+        });
+
+        techChartView.addEventListener('change', function() {
+            if (this.checked) {
+                techListContainer.style.display = 'none';
+                techChartContainer.style.display = 'block';
+                // Initialize chart here if needed
+            }
+        });
+    }
+
+    // Contributor view switching
+    const contributorTableView = document.getElementById('contributorTableView');
+    const contributorGridView = document.getElementById('contributorGridView');
+    const contributorTableContainer = document.getElementById('contributorTableContainer');
+    const contributorGridContainer = document.getElementById('contributorGridContainer');
+
+    if (contributorTableView && contributorGridView) {
+        contributorTableView.addEventListener('change', function() {
+            if (this.checked) {
+                contributorTableContainer.style.display = 'block';
+                contributorGridContainer.style.display = 'none';
+            }
+        });
+
+        contributorGridView.addEventListener('change', function() {
+            if (this.checked) {
+                contributorTableContainer.style.display = 'none';
+                contributorGridContainer.style.display = 'block';
+            }
+        });
+    }
+});
+</script>

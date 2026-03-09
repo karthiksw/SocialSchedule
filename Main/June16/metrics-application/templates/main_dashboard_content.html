@@ -1,0 +1,726 @@
+<!-- Main Dashboard Content for Team/Individual/Release/Sprint Views -->
+
+<style>
+    /* Custom gradients and styles */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+    }
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+    }
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #ff8c00 100%);
+    }
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+    }
+    .bg-gradient-dark {
+        background: linear-gradient(135deg, #343a40 0%, #495057 100%);
+    }
+    
+    .metric-card {
+        transition: transform 0.2s;
+        border: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .file-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    /* Custom scrollbar */
+    .file-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .file-list::-webkit-scrollbar-track {
+        background: #f8f9fa;
+        border-radius: 3px;
+    }
+    
+    .file-list::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 3px;
+    }
+    
+    .file-list::-webkit-scrollbar-thumb:hover {
+        background: #adb5bd;
+    }
+
+    /* Consistent table styles */
+    .table {
+        font-size: 0.875rem;
+        margin-bottom: 0;
+    }
+
+    .table th {
+        font-weight: 600;
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+        padding: 0.5rem;
+    }
+
+    .table td {
+        padding: 0.5rem;
+        vertical-align: middle;
+    }
+
+    .table-sm th,
+    .table-sm td {
+        padding: 0.3rem;
+    }
+
+    /* Sticky header styles */
+    .sticky-top {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    /* Card header styles */
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        padding: 0.75rem 1rem;
+    }
+
+    .card-header h6 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    /* Scrollbar styles */
+    .table-responsive,
+    [style*="overflow-y: auto"] {
+        scrollbar-width: thin;
+        scrollbar-color: #adb5bd #f8f9fa;
+    }
+
+    .table-responsive::-webkit-scrollbar,
+    [style*="overflow-y: auto"]::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track,
+    [style*="overflow-y: auto"]::-webkit-scrollbar-track {
+        background: #f8f9fa;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb,
+    [style*="overflow-y: auto"]::-webkit-scrollbar-thumb {
+        background-color: #adb5bd;
+        border-radius: 3px;
+    }
+
+    /* Badge styles */
+    .badge {
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 0.25em 0.5em;
+    }
+
+    /* Grid view styles */
+    .contributors-grid-view .border {
+        background-color: #fff;
+        transition: background-color 0.2s;
+    }
+
+    .contributors-grid-view .border:hover {
+        background-color: #f8f9fa;
+    }
+
+    .contributors-grid-view .text-truncate {
+        font-size: 0.875rem;
+    }
+</style>
+
+<!-- TimescaleDB Dashboard Link -->
+<div class="row mb-3">
+    <div class="col-12">
+        <a href="/timescaledb_dashboard" class="btn btn-lg btn-outline-primary w-100" style="font-size: 1.2rem; font-weight: 600; border-width: 2px;">
+            <i class="bi bi-database"></i> TimescaleDB GitHub Commits Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Activity-Based Filtering Panel -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card mb-3">
+            <div class="card-body">
+                <form id="activityFilterForm" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label for="activityTimeRange" class="form-label mb-1">Time Range</label>
+                        <select class="form-select" id="activityTimeRange" name="time_range">
+                            <option value="24h">Last 24 Hours</option>
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d" selected>Last 30 Days</option>
+                            <option value="90d">Last 90 Days</option>
+                            <option value="1y">Last Year</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="activityRepoFilter" class="form-label mb-1">Repository Filter</label>
+                        <input type="text" class="form-control" id="activityRepoFilter" name="repo_filter" placeholder="e.g., owner/repo">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="activityTypeFilter" class="form-label mb-1">Activity Type</label>
+                        <select class="form-select" id="activityTypeFilter" name="activity_type">
+                            <option value="all" selected>All Activities</option>
+                            <option value="commit">Commits</option>
+                            <option value="pr">Pull Requests</option>
+                            <option value="review">Reviews</option>
+                            <option value="contributor">Contributors</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Apply Filters</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Summary Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-primary text-white h-100 metric-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Lines of Code</h6>
+                        <h2 class="mb-0">{{ "{:,}".format(dashboard_data.total_lines_of_code) }}</h2>
+                        <small>From {{ dashboard_data.repositories_with_code }} repositories with language data</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-code-slash" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-success text-white h-100 metric-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Active Contributors</h6>
+                        <h2 class="mb-0">{{ dashboard_data.active_contributors }}</h2>
+                        <small>Unique developers</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-people" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-info text-white h-100 metric-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Pull Requests</h6>
+                        <h2 class="mb-0">{{ dashboard_data.total_pull_requests }}</h2>
+                        
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-git" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-warning text-white h-100 metric-card" id="globalTotalCommitsCard" style="cursor:pointer;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Commits</h6>
+                        <h2 class="mb-0">{{ dashboard_data.total_commits }}</h2>
+                        <small>All repositories</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Charts and Analytics Section -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-bar-chart"></i> Lines of Code by Technology</h6>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="locView" id="locTableViewBtn" checked>
+                        <label class="btn btn-outline-secondary" for="locTableViewBtn" title="Table View" style="font-size: 0.75rem; padding: 0.2rem 0.4rem;">
+                            <i class="bi bi-table"></i>
+                        </label>
+                        
+                        <!-- Chart Dropdown Button -->
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="chartDropdownBtn" style="font-size: 0.75rem; padding: 0.2rem 0.4rem;">
+                                <i class="bi bi-bar-chart-fill me-1"></i><span class="chart-type-text">Charts</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="pie">
+                                    <i class="bi bi-pie-chart-fill me-2"></i>Pie Chart
+                                </a></li>
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="bar">
+                                    <i class="bi bi-bar-chart-fill me-2"></i>Bar Chart
+                                </a></li>
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="doughnut">
+                                    <i class="bi bi-circle me-2"></i>Doughnut Chart
+                                </a></li>
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="line">
+                                    <i class="bi bi-graph-up me-2"></i>Line Chart
+                                </a></li>
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="radar">
+                                    <i class="bi bi-diagram-3-fill me-2"></i>Radar Chart
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" style="height: 250px; position: relative;">
+                <!-- Table View (Default) -->
+                <div class="loc-table-view" style="height: 100%; overflow-y: auto;">
+                    {% for tech, lines in dashboard_data.lines_by_technology.items() %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
+                        <span><strong>{{ tech }}</strong></span>
+                        <span class="badge bg-primary">{{ "{:,}".format(lines) }} lines</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Chart View (Hidden by default) -->
+                <div class="loc-chart-view" style="display: none; height: 100%; position: absolute; top: 0; left: 15px; right: 15px; padding: 15px 0;">
+                    <div style="height: 100%; position: relative;">
+                        <canvas id="locTechnologyChartMain" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-person-badge"></i> Active Contributors</h6>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="contributorView" id="gridViewBtn" checked>
+                        <label class="btn btn-outline-secondary" for="gridViewBtn" title="Grid View" style="font-size: 0.75rem; padding: 0.2rem 0.4rem;">
+                            <i class="bi bi-grid-3x3-gap"></i>
+                        </label>
+                        <input type="radio" class="btn-check" name="contributorView" id="listViewBtn">
+                        <label class="btn btn-outline-secondary" for="listViewBtn" title="List View" style="font-size: 0.75rem; padding: 0.2rem 0.4rem;">
+                            <i class="bi bi-list-ul"></i>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" style="height: 250px; position: relative;">
+                <!-- Grid View (Default) -->
+                <div class="contributors-grid-view" style="height: 100%; overflow-y: auto;">
+                    <div class="row g-2">
+                        {% for contributor in dashboard_data.contributor_names %}
+                        <div class="col-6 mb-2">
+                            <span class="badge bg-secondary contributor-badge">{{ contributor.split('@')[0] if '@' in contributor else contributor }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- List View -->
+                <div class="contributors-list-view" style="display: none; height: 100%; overflow-y: auto;">
+                    <div class="list-group list-group-flush">
+                        {% for contributor in dashboard_data.contributor_names %}
+                        <div class="list-group-item border-bottom py-2">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-secondary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-person text-white"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-medium">{{ contributor.split('@')[0] if '@' in contributor else contributor }}</div>
+                                    <small class="text-muted">Active Developer</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6><i class="bi bi-check-circle"></i> Pull Request Status</h6>
+            </div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-4">
+                        <h3 class="text-success">{{ dashboard_data.approved_prs }}</h3>
+                        <small>Approved/Merged</small>
+                    </div>
+                    <div class="col-4">
+                        <h3 class="text-danger">{{ dashboard_data.rejected_prs }}</h3>
+                        <small>Changes Requested</small>
+                    </div>
+                    <div class="col-4">
+                        <h3 class="text-warning">{{ dashboard_data.total_pull_requests - dashboard_data.approved_prs - dashboard_data.rejected_prs }}</h3>
+                        <small>Pending</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6><i class="bi bi-trophy"></i> Top Committers</h6>
+            </div>
+            <div class="card-body">
+                {% for committer, count in dashboard_data.top_committers.items() %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><strong>{{ committer }}</strong></span>
+                    <span class="badge bg-success">{{ count }} commits</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Repository Metrics Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-folder"></i> Repository Metrics</h6>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-secondary" onclick="exportToPDF()">
+                            <i class="bi bi-file-pdf"></i> Export PDF
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="refreshRepositoryMetrics()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 500px;">
+                    <table class="table table-hover table-sm mb-0" id="repositoryMetricsTable">
+                        <thead class="sticky-top bg-white">
+                            <tr>
+                                <th class="ps-3">Repository</th>
+                                <th class="text-end">Total Commits</th>
+                                <th class="text-end">Pull Requests</th>
+                                <th class="text-center">PR Status</th>
+                                <th class="text-end">Avg PR Time</th>
+                                <th class="text-end">Contributors</th>
+                                <th>Languages</th>
+                                <th class="pe-3">Last Activity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="8" class="text-center">Loading repository metrics...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination -->
+                <div class="border-top p-2">
+                    <nav aria-label="Repository metrics pagination" class="d-flex justify-content-between align-items-center">
+                        <div class="text-muted small">
+                            Showing <span id="currentRange">0-0</span> of <span id="totalRecords">0</span> repositories
+                        </div>
+                        <ul class="pagination pagination-sm mb-0" id="metricsTablePagination">
+                            <!-- Pagination will be populated by JavaScript -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Charts -->
+<script type="application/json" id="codeFrequencyData">
+    {{ code_quality_metrics.code_frequency_data|tojson if code_quality_metrics.code_frequency_data else '[]'|safe }}
+</script>
+    
+<script type="application/json" id="fileChangeData">
+    {{ code_quality_metrics.file_change_data|tojson if code_quality_metrics.file_change_data else '[]'|safe }}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+let currentPage = 1;
+let totalPages = 1;
+let perPage = 10;
+
+// Function to load repository metrics with pagination
+function loadRepositoryMetrics(page = 1) {
+    currentPage = page;
+    const teamId = "{{ session.selected_team_id }}";
+    fetch(`/api/repository-metrics/${teamId}?page=${page}&per_page=${perPage}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateRepositoryMetricsTable(data.data);
+                updatePagination(data.pagination);
+            } else {
+                console.error('Error loading repository metrics:', data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching repository metrics:', error);
+        });
+}
+
+// Function to update pagination
+function updatePagination(pagination) {
+    const paginationElement = document.getElementById('metricsTablePagination');
+    const currentRange = document.getElementById('currentRange');
+    const totalRecords = document.getElementById('totalRecords');
+    
+    // Update total records and current range
+    totalRecords.textContent = pagination.total;
+    const start = ((pagination.page - 1) * pagination.per_page) + 1;
+    const end = Math.min(start + pagination.per_page - 1, pagination.total);
+    currentRange.textContent = `${start}-${end}`;
+    
+    // Generate pagination HTML
+    let paginationHtml = '';
+    
+    // Previous button
+    paginationHtml += `
+        <li class="page-item ${!pagination.has_prev ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="loadRepositoryMetrics(${pagination.page - 1}); return false;">
+                Previous
+            </a>
+        </li>
+    `;
+    
+    // Page numbers
+    for (let i = 1; i <= pagination.pages; i++) {
+        paginationHtml += `
+            <li class="page-item ${pagination.page === i ? 'active' : ''}">
+                <a class="page-link" href="#" onclick="loadRepositoryMetrics(${i}); return false;">
+                    ${i}
+                </a>
+            </li>
+        `;
+    }
+    
+    // Next button
+    paginationHtml += `
+        <li class="page-item ${!pagination.has_next ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="loadRepositoryMetrics(${pagination.page + 1}); return false;">
+                Next
+            </a>
+        </li>
+    `;
+    
+    paginationElement.innerHTML = paginationHtml;
+}
+
+// Function to export table to PDF
+function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const teamId = {{ session.selected_team_id }};
+    const exportPerPage = 1000; // Large number to fetch all records in one go (adjust if needed)
+
+    // Add title
+    doc.setFontSize(16);
+    doc.text('Repository Metrics Report', 14, 15);
+    doc.setFontSize(10);
+    doc.text(`Generated on ${new Date().toLocaleDateString()}`, 14, 22);
+
+    // Fetch all repository metrics (all pages)
+    fetch(`/api/repository-metrics/${teamId}?page=1&per_page=${exportPerPage}`)
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                alert('Failed to fetch repository metrics for export.');
+                return;
+            }
+            const metrics = data.data;
+            // Build table data for autoTable
+            const head = [[
+                'Repository',
+                'Total Commits',
+                'Pull Requests',
+                'PR Status',
+                'Avg PR Time',
+                'Contributors',
+                'Languages',
+                'Last Activity'
+            ]];
+            const body = metrics.map(repo => [
+                repo.repository_name,
+                repo.total_commits,
+                repo.total_prs,
+                `${repo.merged_prs} merged, ${repo.open_prs} open`,
+                repo.avg_pr_time ? `${repo.avg_pr_time} hours` : 'N/A',
+                repo.total_contributors,
+                repo.languages
+                    .sort((a, b) => b.percentage - a.percentage)
+                    .slice(0, 3)
+                    .map(lang => `${lang.name} ${lang.percentage}%`).join(', '),
+                repo.last_activity ? new Date(repo.last_activity).toLocaleDateString() : 'N/A'
+            ]);
+
+            doc.autoTable({
+                head: head,
+                body: body,
+                startY: 30,
+                styles: { fontSize: 8 },
+                columnStyles: { 0: { cellWidth: 40 } },
+                headStyles: { fillColor: [66, 139, 202] }
+            });
+
+            doc.save('repository-metrics.pdf');
+        })
+        .catch(error => {
+            alert('Error exporting repository metrics to PDF.');
+            console.error('Export to PDF error:', error);
+        });
+}
+
+// Function to update the repository metrics table
+function updateRepositoryMetricsTable(metrics) {
+    const tbody = document.querySelector('#repositoryMetricsTable tbody');
+    tbody.innerHTML = '';
+
+    metrics.forEach(repo => {
+        const row = document.createElement('tr');
+        
+        // Repository name with link
+        const nameCell = document.createElement('td');
+        nameCell.className = 'ps-3';
+        const repoLink = document.createElement('a');
+        repoLink.href = repo.repository_url;
+        repoLink.target = '_blank';
+        repoLink.textContent = repo.repository_name;
+        nameCell.appendChild(repoLink);
+        row.appendChild(nameCell);
+        
+        // Total commits (right-aligned)
+        const commitsCell = createCell(repo.total_commits);
+        commitsCell.className = 'text-end';
+        row.appendChild(commitsCell);
+        
+        // Pull requests total (right-aligned)
+        const prsCell = createCell(repo.total_prs);
+        prsCell.className = 'text-end';
+        row.appendChild(prsCell);
+        
+        // PR status (center-aligned)
+        const prStatusCell = document.createElement('td');
+        prStatusCell.className = 'text-center';
+        prStatusCell.innerHTML = `
+            <span class="badge bg-success">${repo.merged_prs} merged</span>
+            <span class="badge bg-primary ms-1">${repo.open_prs} open</span>
+        `;
+        row.appendChild(prStatusCell);
+        
+        // Average PR time (right-aligned)
+        const prTimeCell = createCell(repo.avg_pr_time ? `${repo.avg_pr_time} hours` : 'N/A');
+        prTimeCell.className = 'text-end';
+        row.appendChild(prTimeCell);
+        
+        // Contributors (right-aligned)
+        const contributorsCell = createCell(repo.total_contributors);
+        contributorsCell.className = 'text-end';
+        row.appendChild(contributorsCell);
+        
+        // Languages
+        const languagesCell = document.createElement('td');
+        const topLanguages = repo.languages
+            .sort((a, b) => b.percentage - a.percentage)
+            .slice(0, 3);
+        languagesCell.innerHTML = topLanguages
+            .map(lang => `<span class="badge bg-info me-1">${lang.name} ${lang.percentage}%</span>`)
+            .join('');
+        row.appendChild(languagesCell);
+        
+        // Last activity (with right padding)
+        const lastActivity = repo.last_activity ? new Date(repo.last_activity).toLocaleDateString() : 'N/A';
+        const lastActivityCell = createCell(lastActivity);
+        lastActivityCell.className = 'pe-3';
+        row.appendChild(lastActivityCell);
+        
+        tbody.appendChild(row);
+    });
+}
+
+// Helper function to create a table cell
+function createCell(content) {
+    const cell = document.createElement('td');
+    cell.textContent = content;
+    return cell;
+}
+
+// Function to refresh repository metrics
+function refreshRepositoryMetrics() {
+    const tbody = document.querySelector('#repositoryMetricsTable tbody');
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center">Refreshing repository metrics...</td></tr>';
+    loadRepositoryMetrics(currentPage);
+}
+
+// Load repository metrics when the page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadRepositoryMetrics();
+});
+</script>
+
+<script>
+document.getElementById('activityFilterForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    // Get filter values
+    const timeRange = document.getElementById('activityTimeRange').value;
+    const repoFilter = document.getElementById('activityRepoFilter').value;
+    const activityType = document.getElementById('activityTypeFilter').value;
+    // Build query params and reload (or use AJAX to update dashboard)
+    const params = new URLSearchParams(window.location.search);
+    params.set('time_range', timeRange);
+    params.set('repo_filter', repoFilter);
+    params.set('activity_type', activityType);
+    window.location.search = params.toString();
+});
+</script>

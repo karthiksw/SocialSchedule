@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technology Chart Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .tech-view-container {
+            transition: opacity 0.3s ease;
+        }
+        #techChartContainer {
+            position: relative;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-dark text-light">
+    <div class="container mt-4">
+        <h1>Technology Chart Test</h1>
+        
+        <div class="card bg-dark border-secondary">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6><i class="bi bi-bar-chart"></i> Lines of Code by Technology</h6>
+                    <!-- Tab buttons for view switching -->
+                    <div class="btn-group btn-group-sm" role="group" aria-label="View options">
+                        <input type="radio" class="btn-check" name="techViewOptions" id="techListView" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="techListView">
+                            <i class="bi bi-list-ul"></i> List
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="techViewOptions" id="techChartView" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="techChartView">
+                            <i class="bi bi-bar-chart"></i> Chart
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- List View -->
+                <div id="techListContainer" class="tech-view-container">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span><strong>JavaScript</strong></span>
+                        <span class="badge bg-primary">45,123 lines</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span><strong>Python</strong></span>
+                        <span class="badge bg-primary">32,456 lines</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span><strong>HTML</strong></span>
+                        <span class="badge bg-primary">18,789 lines</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span><strong>CSS</strong></span>
+                        <span class="badge bg-primary">12,345 lines</span>
+                    </div>
+                </div>
+                
+                <!-- Chart View -->
+                <div id="techChartContainer" class="tech-view-container" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <small class="text-muted">Chart Type:</small>
+                        <select class="form-select form-select-sm" id="chartTypeSelector" style="width: auto;">
+                            <option value="doughnut">Doughnut Chart</option>
+                            <option value="pie">Pie Chart</option>
+                            <option value="bar">Bar Chart</option>
+                            <option value="horizontalBar">Horizontal Bar</option>
+                        </select>
+                    </div>
+                    <canvas id="technologyChart" style="max-height: 300px;"></canvas>
+                </div>
+                
+                <!-- Hidden data for JavaScript -->
+                <script type="application/json" id="technologyData">
+                {
+                    "JavaScript": 45123,
+                    "Python": 32456,
+                    "HTML": 18789,
+                    "CSS": 12345
+                }
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Copy the exact JavaScript from metrics.html
+        function initializeTechnologyViewToggle() {
+            const listViewRadio = document.getElementById('techListView');
+            const chartViewRadio = document.getElementById('techChartView');
+            const listContainer = document.getElementById('techListContainer');
+            const chartContainer = document.getElementById('techChartContainer');
+            const chartTypeSelector = document.getElementById('chartTypeSelector');
+            
+            if (!listViewRadio || !chartViewRadio || !listContainer || !chartContainer) {
+                console.log('Technology view toggle elements not found');
+                return;
+            }
+            
+            let technologyChart = null;
+            
+            // Add event listeners for view switching
+            listViewRadio.addEventListener('change', function() {
+                if (this.checked) {
+                    listContainer.style.display = 'block';
+                    chartContainer.style.display = 'none';
+                }
+            });
+            
+            chartViewRadio.addEventListener('change', function() {
+                if (this.checked) {
+                    listContainer.style.display = 'none';
+                    chartContainer.style.display = 'block';
+                    
+                    // Initialize chart if not already created
+                    if (!technologyChart) {
+                        technologyChart = createTechnologyChart();
+                    }
+                }
+            });
+            
+            // Add event listener for chart type changes
+            if (chartTypeSelector) {
+                chartTypeSelector.addEventListener('change', function() {
+                    if (technologyChart) {
+                        // Destroy existing chart
+                        technologyChart.destroy();
+                        // Create new chart with selected type
+                        technologyChart = createTechnologyChart(this.value);
+                    }
+                });
+            }
+        }
+
+        function createTechnologyChart(chartType = 'doughnut') {
+            const canvas = document.getElementById('technologyChart');
+            const dataScript = document.getElementById('technologyData');
+            
+            if (!canvas || !dataScript) {
+                console.error('Technology chart elements not found');
+                return null;
+            }
+            
+            try {
+                // Parse the data from the script tag
+                const technologyData = JSON.parse(dataScript.textContent);
+                
+                // Prepare data for Chart.js
+                const labels = Object.keys(technologyData);
+                const data = Object.values(technologyData);
+                
+                // Generate colors for each technology
+                const colors = generateColors(labels.length);
+                
+                const ctx = canvas.getContext('2d');
+                
+                // Configure chart options based on type
+                const isHorizontal = chartType === 'horizontalBar';
+                const isPieOrDoughnut = ['pie', 'doughnut'].includes(chartType);
+                
+                // Convert horizontalBar to bar with indexAxis
+                const actualChartType = chartType === 'horizontalBar' ? 'bar' : chartType;
+                
+                const chartConfig = {
+                    type: actualChartType,
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Lines of Code',
+                            data: data,
+                            backgroundColor: isPieOrDoughnut ? colors.background : colors.background[0],
+                            borderColor: isPieOrDoughnut ? colors.border : colors.border[0],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: isHorizontal ? 'y' : 'x',
+                        plugins: {
+                            legend: {
+                                display: isPieOrDoughnut,
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 15,
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.parsed || (isHorizontal ? context.parsed.x : context.parsed.y) || 0;
+                                        if (isPieOrDoughnut) {
+                                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                            const percentage = ((value / total) * 100).toFixed(1);
+                                            return `${label}: ${value.toLocaleString()} lines (${percentage}%)`;
+                                        } else {
+                                            return `${label}: ${value.toLocaleString()} lines`;
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: isPieOrDoughnut ? {} : {
+                            [isHorizontal ? 'x' : 'y']: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value.toLocaleString();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+                
+                const chart = new Chart(ctx, chartConfig);
+                
+                console.log(`Technology chart created successfully (${chartType})`);
+                return chart;
+                
+            } catch (error) {
+                console.error('Error creating technology chart:', error);
+                return null;
+            }
+        }
+
+        function generateColors(count) {
+            const backgroundColors = [
+                'rgba(54, 162, 235, 0.8)',   // Blue
+                'rgba(255, 99, 132, 0.8)',   // Red
+                'rgba(255, 205, 86, 0.8)',   // Yellow
+                'rgba(75, 192, 192, 0.8)',   // Teal
+                'rgba(153, 102, 255, 0.8)',  // Purple
+                'rgba(255, 159, 64, 0.8)',   // Orange
+                'rgba(199, 199, 199, 0.8)',  // Gray
+                'rgba(83, 102, 255, 0.8)',   // Indigo
+                'rgba(255, 99, 255, 0.8)',   // Pink
+                'rgba(99, 255, 132, 0.8)'    // Light Green
+            ];
+            
+            const borderColors = backgroundColors.map(color => color.replace('0.8', '1'));
+            
+            return {
+                background: backgroundColors.slice(0, count),
+                border: borderColors.slice(0, count)
+            };
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTechnologyViewToggle();
+        });
+    </script>
+</body>
+</html> 

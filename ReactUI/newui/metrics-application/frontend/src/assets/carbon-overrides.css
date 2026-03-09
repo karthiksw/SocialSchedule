@@ -1,0 +1,110 @@
+/* Debug CSS temporarily removed to restore default Carbon behavior */
+/*
+.cds--grid, .team-config-grid, .cds--content {
+  max-width: 100vw !important;
+  width: 100vw !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border: 2px dashed #ee5396 !important; 
+}
+.team-config-grid * {
+  max-width: unset !important;
+  width: unset !important;
+  border: none !important;
+}
+.team-config-grid .cds--row {
+  border: 2px dashed #42be65 !important;
+}
+.team-config-grid .cds--col-lg-4 {
+  border: 2px dashed #0f62fe !important;
+}
+*/
+
+/* Your existing overrides */
+
+/* Add these TestGrid specific styles */
+/* More aggressive overrides for horizontal layout */
+.custom-grid .cds--row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  max-width: none !important; /* Allow horizontal scroll if needed */
+}
+/* Fix container width - remove Carbon's max-width constraints */
+.custom-grid,
+.custom-grid .cds--css-grid,
+.custom-grid .cds--css-grid--full-width {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+.custom-grid .cds--row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  max-width: none !important;              /* Allow horizontal scroll if needed */
+}
+.custom-grid .cds--col,
+.custom-grid [class*="cds--col"],
+.custom-grid [class*="col-span"] {
+  flex: 1 1 33.333% !important;
+  min-width: 340px !important; /* Match Flask card min width */
+  max-width: none !important;
+  width: auto !important;
+  box-sizing: border-box !important;
+  padding: 0 16px !important;   /* Horizontal gap between columns */
+}
+
+.custom-grid .cds--tile {
+  background: #23272f !important; /* Flask card bg */
+  border-radius: 16px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10) !important;
+  padding: 2rem 1.5rem 1.5rem 1.5rem !important;
+  margin-bottom: 1.5rem !important;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Section title/header styling */
+.team-config-grid .section-title, .custom-section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 1.25rem;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Extra: fix row gap */
+.custom-grid .cds--row {
+  gap: 24px !important;
+}
+
+
+/* Make tiles fill their containers */
+.custom-grid .cds--tile {
+  width: 100% !important;
+  height: 100px !important;  /* Give them some height */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Remove the debug borders now that it's working */
+.custom-grid {
+  border: none;
+  width: 100%;
+  padding: 1rem;
+}
+
+.custom-grid .cds--col {
+  border: none;
+  padding: 0.5rem;
+}

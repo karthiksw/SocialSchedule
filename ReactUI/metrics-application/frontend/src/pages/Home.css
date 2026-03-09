@@ -1,0 +1,45 @@
+.home-container {
+  padding: 2rem;
+}
+
+.dashboard-header {
+  margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--cds-text-primary);
+}
+
+.dashboard-icon {
+  color: var(--cds-icon-primary);
+}
+
+.welcome-tile {
+  background-color: var(--cds-layer);
+  padding: 2rem;
+}
+
+.dashboard-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.welcome-icon {
+  color: var(--cds-icon-secondary);
+  margin-bottom: 1rem;
+}
+
+.dashboard-content h3 {
+  margin: 1rem 0;
+  color: var(--cds-text-primary);
+}
+
+.dashboard-content p {
+  color: var(--cds-text-secondary);
+  max-width: 600px;
+} 

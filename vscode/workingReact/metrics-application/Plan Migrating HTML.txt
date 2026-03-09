@@ -1,0 +1,46 @@
+/Frontend
+├── public/                 # Static assets served directly (e.g., index.html, favicon)
+│   └── index.html          # Main HTML file where React app mounts
+└── src/                    # All React source code
+    ├── api/                # Centralized API call functions
+    │   ├── authApi.js      # For login, logout, user session management
+    │   ├── batchJobsApi.js # API calls for batch job management
+    │   ├── configApi.js    # API calls for tool configurations (GitHub, Jira, SonarQube)
+    │   ├── insightsApi.js  # API calls for AI insights and chat
+    │   ├── metricsApi.js   # API calls for fetching various performance metrics
+    │   └── teamsApi.js     # API calls for team and repository management
+    ├── assets/             # Static assets like images, logos, fonts
+    ├── components/         # Generic, reusable UI components (presentational)
+    │   ├── common/         # Basic building blocks (e.g., Button, Card, Spinner, Modal, Alert)
+    │   ├── charts/         # Reusable chart components (e.g., LineChart, BarChart, PieChart)
+    │   └── forms/          # Reusable form elements (e.g., InputField, SelectField)
+    ├── features/           # Components implementing specific business logic (container/smart components)
+    │   ├── teams/          # All components related to Team Configuration (TeamList, TeamForm, MemberList, MemberForm)
+    │   │   ├── components/ # Sub-components specific to teams feature
+    │   │   └── hooks/      # Custom hooks specific to teams feature
+    │   ├── metrics/        # Components for the main Metrics Dashboard
+    │   │   ├── components/ # Sub-components for GitHub, Jira, SonarQube metrics display
+    │   │   ├── github/     # GitHub-specific metric components (e.g., PRSummary, CommitActivityChart)
+    │   │   ├── jira/       # Jira-specific metric components (e.g., SprintProgressChart, CycleTimeTable)
+    │   │   └── sonarqube/  # SonarQube-specific metric components (e.g., QualityOverview, ProjectBreakdownTable)
+    │   │   └── hooks/      # Custom hooks specific to metrics feature
+    │   ├── insights/       # Components for the AI Insights page (InsightGenerator, ChatInterface)
+    │   ├── batch-jobs/     # Components for the Batch Jobs page (JobList, JobConfigForm)
+    │   └── repositories/   # Components for Repository Management (RepoScanner, RepoSelectionList)
+    ├── hooks/              # General-purpose custom React hooks (e.g., useAuth, useDebounce)
+    ├── layouts/            # Main application layout components
+    │   ├── MainLayout.js   # (Header, Sidebar, Footer, Team Selector)
+    │   └── PageWrapper.js  # Wrapper for individual page content (e.g., breadcrumbs, page title)
+    ├── pages/              # Top-level components for each route (e.g., HomePage.js, MetricsPage.js, TeamsPage.js)
+    ├── store/              # Global state management (React Context API with useReducer, or a library like Zustand/Redux)
+    │   ├── AppContext.js   # Context provider and consumer
+    │   ├── appReducer.js   # Reducer logic for global state
+    │   └── types.js        # Action types for reducer
+    ├── styles/             # Global CSS, themes, utility classes
+    │   ├── index.css       # Main global styles
+    │   ├── variables.css   # CSS variables for theming
+    │   ├── carbon-theme.css # Carbon Design System overrides/integrations
+    │   └── utilities.css   # Reusable utility classes
+    ├── App.js              # Main application component, defines routing
+    ├── main.jsx            # React entry point (renders App component into public/index.html)
+    └── vite.config.js      # Vite configuration (e.g., proxy setup)

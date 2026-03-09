@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Configurations - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item active">Configurations</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-sliders"></i> Tool Configurations</h1>
+            <div class="text-muted">
+                <i class="bi bi-people-fill"></i> Team: {{ team.name }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form method="POST" action="{{ url_for('main.save_configurations') }}" novalidate>
+            <!-- GitHub Configuration -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="bi bi-github"></i> GitHub Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="github_url" class="form-label">GitHub Root URL <span class="text-muted">(Optional)</span></label>
+                        <input type="url" class="form-control" id="github_url" name="github_url" 
+                               value="{{ configs.github.url if configs.github else '' }}"
+                               placeholder="https://github.com/organization or https://github.enterprise.com">
+                        <div class="form-text">
+                            Enter the root URL of your GitHub organization or enterprise instance.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="github_token" class="form-label">API Token <span class="text-muted">(Optional)</span></label>
+                        <input type="password" class="form-control" id="github_token" name="github_token" 
+                               value="{{ configs.github.api_token if configs.github else '' }}"
+                               placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                        <div class="form-text">
+                            Personal access token with repo permissions.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jira Configuration -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="bi bi-kanban"></i> Jira Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="jira_url" class="form-label">Jira Base URL</label>
+                        <input type="url" class="form-control" id="jira_url" name="jira_url" 
+                               value="{{ configs.jira.url if configs.jira else '' }}"
+                               placeholder="https://company.atlassian.net or https://jira.company.com">
+                        <div class="form-text">
+                            Enter your Jira instance URL.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="jira_token" class="form-label">API Token</label>
+                        <input type="password" class="form-control" id="jira_token" name="jira_token" 
+                               value="{{ configs.jira.api_token if configs.jira else '' }}"
+                               placeholder="API token or email:token">
+                        <div class="form-text">
+                            Jira API token or email:token combination for authentication.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SonarCube Configuration -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="bi bi-shield-check"></i> SonarCube Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="sonar_url" class="form-label">SonarCube URL</label>
+                        <input type="url" class="form-control" id="sonar_url" name="sonar_url" 
+                               value="{{ configs.sonar.url if configs.sonar else '' }}"
+                               placeholder="https://sonarcloud.io or https://sonar.company.com">
+                        <div class="form-text">
+                            Enter your SonarCube or SonarCloud instance URL.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="sonar_token" class="form-label">API Token</label>
+                        <input type="password" class="form-control" id="sonar_token" name="sonar_token" 
+                               value="{{ configs.sonar.api_token if configs.sonar else '' }}"
+                               placeholder="squ_xxxxxxxxxxxxxxxxxxxx">
+                        <div class="form-text">
+                            SonarCube user token with project analysis permissions.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Save Configurations
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="testConnections()">
+                    <i class="bi bi-wifi"></i> Test Connections
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Configuration Status -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6><i class="bi bi-info-circle"></i> Configuration Status</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>GitHub</span>
+                    {% if configs.github %}
+                    <span class="badge bg-success">Configured</span>
+                    {% else %}
+                    <span class="badge bg-warning">Not Configured</span>
+                    {% endif %}
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Jira</span>
+                    {% if configs.jira %}
+                    <span class="badge bg-success">Configured</span>
+                    {% else %}
+                    <span class="badge bg-warning">Not Configured</span>
+                    {% endif %}
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>SonarCube</span>
+                    {% if configs.sonar %}
+                    <span class="badge bg-success">Configured</span>
+                    {% else %}
+                    <span class="badge bg-warning">Not Configured</span>
+                    {% endif %}
+                </div>
+                
+                {% if configs.github or configs.jira or configs.sonar %}
+                <hr>
+                <div class="text-center">
+                    <a href="{{ url_for('main.repositories') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-arrow-right"></i> Next: Configure Repositories
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Help Card -->
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-question-circle"></i> Need Help?</h6>
+            </div>
+            <div class="card-body">
+                <h6>GitHub Token</h6>
+                <p class="small text-muted">
+                    Generate a personal access token from GitHub Settings > Developer settings > Personal access tokens.
+                    Required scopes: repo, read:org
+                </p>
+                
+                <h6>Jira Token</h6>
+                <p class="small text-muted">
+                    Create an API token from Jira Account Settings > Security > API tokens.
+                    Use format: email:token for basic auth.
+                </p>
+                
+                <h6>SonarCube Token</h6>
+                <p class="small text-muted">
+                    Generate a user token from SonarCube My Account > Security > Generate Token.
+                </p>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-shield-lock"></i>
+                    <small>All tokens are stored securely and encrypted.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Results Modal -->
+<div class="modal fade" id="testResultsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Connection Test Results</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="testResults">
+                    <!-- Test results will be populated here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function testConnections() {
+    const modal = new bootstrap.Modal(document.getElementById('testResultsModal'));
+    const resultsDiv = document.getElementById('testResults');
+    
+    // Show loading state
+    resultsDiv.innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border" role="status"></div>
+            <p class="mt-2">Testing connections...</p>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Simulate connection tests
+    setTimeout(() => {
+        const results = [
+            { tool: 'GitHub', status: 'success', message: 'Connection successful' },
+            { tool: 'Jira', status: 'warning', message: 'Connected but limited permissions' },
+            { tool: 'SonarCube', status: 'danger', message: 'Connection failed - check credentials' }
+        ];
+        
+        let html = '';
+        results.forEach(result => {
+            const iconClass = result.status === 'success' ? 'bi-check-circle' : 
+                            result.status === 'warning' ? 'bi-exclamation-triangle' : 'bi-x-circle';
+            
+            html += `
+                <div class="alert alert-${result.status} d-flex align-items-center">
+                    <i class="bi ${iconClass} me-2"></i>
+                    <div>
+                        <strong>${result.tool}:</strong> ${result.message}
+                    </div>
+                </div>
+            `;
+        });
+        
+        resultsDiv.innerHTML = html;
+    }, 2000);
+}
+</script>
+{% endblock %}

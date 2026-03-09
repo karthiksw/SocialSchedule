@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Summary - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item active">Summary</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-graph-up"></i> Summary</h1>
+            <div class="text-muted">
+                <i class="bi bi-people-fill"></i> Team: {{ team.name }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sprint Progress Comparison Chart -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-graph-up"></i> Sprint Progress Comparison</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <canvas id="sprintProgressChart" height="300"></canvas>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-dark">
+                            <div class="card-body">
+                                <h6 class="card-title">Key Metrics</h6>
+                                <div id="sprintMetrics">
+                                    <div class="mb-3">
+                                        <small class="text-muted">Jira Story Points</small>
+                                        <h4 id="jiraPoints">-</h4>
+                                    </div>
+                                    <div class="mb-3">
+                                        <small class="text-muted">GitHub Commits</small>
+                                        <h4 id="githubCommits">-</h4>
+                                    </div>
+                                    <div class="mb-3">
+                                        <small class="text-muted">Completion Rate</small>
+                                        <h4 id="completionRate">-</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize sprint progress chart
+    const ctx = document.getElementById('sprintProgressChart').getContext('2d');
+    let sprintProgressChart = null;
+
+    function updateSprintProgressChart() {
+        fetch('/api/sprint-progress')
+            .then(response => response.json())
+            .then(data => {
+                if (sprintProgressChart) {
+                    sprintProgressChart.destroy();
+                }
+
+                // Update metrics
+                document.getElementById('jiraPoints').textContent = data.totalPoints;
+                document.getElementById('githubCommits').textContent = data.totalCommits;
+                document.getElementById('completionRate').textContent = data.completionRate + '%';
+
+                // Create chart
+                sprintProgressChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [
+                            {
+                                label: 'Stories',
+                                data: data.stories,
+                                borderColor: 'rgb(75, 192, 192)',
+                                tension: 0.1,
+                                fill: false
+                            },
+                            {
+                                label: 'Bugs',
+                                data: data.bugs,
+                                borderColor: 'rgb(255, 99, 132)',
+                                tension: 0.1,
+                                fill: false
+                            },
+                            {
+                                label: 'Story Points',
+                                data: data.points,
+                                borderColor: 'rgb(54, 162, 235)',
+                                tension: 0.1,
+                                fill: false
+                            },
+                            {
+                                label: 'Commits',
+                                data: data.commits,
+                                borderColor: 'rgb(153, 102, 255)',
+                                tension: 0.1,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Sprint Progress (Last 14 Days)'
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Date'
+                                }
+                            },
+                            y: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Count'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => console.error('Error fetching sprint progress:', error));
+    }
+
+    // Initial load
+    updateSprintProgressChart();
+
+    // Refresh every 5 minutes
+    setInterval(updateSprintProgressChart, 5 * 60 * 1000);
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Summary - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item active">Summary</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-graph-up"></i> Summary</h1>
+            <div class="text-muted">
+                <i class="bi bi-people-fill"></i> Team: {{ team.name }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sprint Progress Comparison Chart -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-graph-up"></i> Sprint Progress Comparison</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <canvas id="sprintProgressChart" height="300"></canvas>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-dark">
+                            <div class="card-body">
+                                <h6 class="card-title">Key Metrics</h6>
+                                <div id="sprintMetrics">
+                                    <div class="mb-3">
+                                        <small class="text-muted">Total Story Points</small>
+                                        <h4 id="totalStoryPoints">-</h4>
+                                    </div>
+                                    <div class="mb-3">
+                                        <small class="text-muted">Stories Completed</small>
+                                        <h4 id="storiesCompleted">-</h4>
+                                    </div>
+                                    <div class="mb-3">
+                                        <small class="text-muted">Bugs Completed</small>
+                                        <h4 id="bugsCompleted">-</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize sprint progress chart
+    const ctx = document.getElementById('sprintProgressChart').getContext('2d');
+    let sprintProgressChart = null;
+
+    // Get sprint progress data from the server
+    {% if sprint_progress %}
+        const progressData = {{ sprint_progress.value|safe }};
+        
+        // Update key metrics
+        const totalStoryPoints = progressData.story_points.reduce((a, b) => a + b, 0);
+        const totalStories = progressData.stories_completed.reduce((a, b) => a + b, 0);
+        const totalBugs = progressData.bugs_completed.reduce((a, b) => a + b, 0);
+        
+        document.getElementById('totalStoryPoints').textContent = totalStoryPoints;
+        document.getElementById('storiesCompleted').textContent = totalStories;
+        document.getElementById('bugsCompleted').textContent = totalBugs;
+
+        // Create the chart
+        sprintProgressChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: progressData.dates,
+                datasets: [
+                    {
+                        label: 'Story Points',
+                        data: progressData.story_points,
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Stories Completed',
+                        data: progressData.stories_completed,
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Bugs Completed',
+                        data: progressData.bugs_completed,
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Sprint Progress - Last 30 Days'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Date'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Count'
+                        }
+                    }
+                }
+            }
+        });
+    {% else %}
+        // No data available
+        ctx.font = '14px Arial';
+        ctx.fillStyle = '#666';
+        ctx.textAlign = 'center';
+        ctx.fillText('No sprint progress data available', ctx.canvas.width / 2, ctx.canvas.height / 2);
+    {% endif %}
+});
+</script>
+{% endblock %} 

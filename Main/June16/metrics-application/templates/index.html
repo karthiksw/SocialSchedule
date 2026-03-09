@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-speedometer2"></i> Performance Insights Dashboard</h1>
+            {% if not selected_team %}
+            <a href="{{ url_for('main.teams') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Manage Teams
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if not teams %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-people display-1 text-muted"></i>
+                <h3 class="mt-3">No Teams Found</h3>
+                <p class="text-muted">Get started by creating your first team to track performance insights.</p>
+                <a href="{{ url_for('main.new_team') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Create First Team
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+
+<!-- Team Selection -->
+{% if not selected_team %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-arrow-right-square"></i> Select a Team</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Choose a team to view performance insights and analytics.</p>
+                <div class="row">
+                    {% for team in teams %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-dark border">
+                            <div class="card-body text-center">
+                                <i class="bi bi-people-fill display-4 text-primary"></i>
+                                <h6 class="mt-2">{{ team.name }}</h6>
+                                <small class="text-muted">
+                                    Created: {{ team.created_at|safe_strftime('%b %d, %Y') }}
+                                </small>
+                                <div class="mt-3">
+                                    <a href="{{ url_for('main.select_team', team_id=team.id) }}" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-check-circle"></i> Select Team
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+
+<!-- Selected Team Dashboard -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-primary">
+            <div class="card-header bg-primary">
+                <h5 class="text-white mb-0">
+                    <i class="bi bi-people-fill"></i> {{ selected_team.name }} - Team Dashboard
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary">
+                            <div class="card-body text-center">
+                                <i class="bi bi-sliders display-4"></i>
+                                <h6 class="mt-2">Configurations</h6>
+                                <p class="text-muted small">Setup GitHub, Jira, SonarCube</p>
+                                <a href="{{ url_for('main.teams') }}#tools-tab" class="btn btn-outline-light btn-sm">
+                                    Configure
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary">
+                            <div class="card-body text-center">
+                                <i class="bi bi-folder display-4"></i>
+                                <h6 class="mt-2">Repositories</h6>
+                                <p class="text-muted small">Manage code repositories</p>
+                                <a href="{{ url_for('main.repositories') }}" class="btn btn-outline-light btn-sm">
+                                    Manage
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary">
+                            <div class="card-body text-center">
+                                <i class="bi bi-graph-up display-4"></i>
+                                <h6 class="mt-2">Team Metrics</h6>
+                                <p class="text-muted small">View performance data</p>
+                                <a href="{% if not disable_metrics_dashboard %}{{ url_for('main.metrics') }}{% else %}#{% endif %}"
+                                   class="btn btn-outline-light btn-sm{% if disable_metrics_dashboard %} disabled{% endif %}"
+                                   data-auto-refresh="true"
+                                   {% if disable_metrics_dashboard %}tabindex="-1" aria-disabled="true" title="Wait till next batch run" style="pointer-events: auto;"{% endif %}>
+                                    View Metrics
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary">
+                            <div class="card-body text-center">
+                                <i class="bi bi-lightbulb display-4"></i>
+                                <h6 class="mt-2">AI Insights</h6>
+                                <p class="text-muted small">Get intelligent analysis</p>
+                                <a href="{{ url_for('main.insights') }}" class="btn btn-outline-light btn-sm">
+                                    Get Insights
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-lightning"></i> Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('main.team_members', team_id=selected_team.id) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-person-plus"></i> Manage Team Members
+                    </a>
+                    <a href="{{ url_for('main.snapshots') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-camera"></i> View Snapshots
+                    </a>
+                    <button class="btn btn-outline-secondary" onclick="refreshData()">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-info-circle"></i> Team Information</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Team Name:</strong> {{ selected_team.name }}</p>
+                <p><strong>Created:</strong> {{ selected_team.created_at|safe_strftime('%B %d, %Y') }}</p>
+                <p><strong>Last Updated:</strong> {{ selected_team.updated_at|safe_strftime('%B %d, %Y at %I:%M %p') }}</p>
+                
+                <div class="mt-3">
+                    <a href="{{ url_for('main.edit_team', team_id=selected_team.id) }}" class="btn btn-outline-primary btn-sm me-2">
+                        <i class="bi bi-pencil"></i> Edit Team
+                    </a>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-sm" onclick="clearTeamSelection()">
+                        <i class="bi bi-arrow-left"></i> Change Team
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function refreshData() {
+    // Get selected team ID from session
+    const selectedTeamId = {{ session.selected_team_id|tojson if session.selected_team_id else 'null' }};
+    if (!selectedTeamId) {
+        showAlert('Please select a team first', 'warning');
+        return;
+    }
+    
+    // Show loading state
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-arrow-clockwise spinner-border spinner-border-sm"></i> Refreshing...';
+    btn.disabled = true;
+    
+    // Call actual refresh endpoint
+    fetch(`/refresh-data/${selectedTeamId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            // Preserve current URL parameters when reloading
+            window.location.href = window.location.href;
+        } else {
+            throw new Error('Refresh failed');
+        }
+    })
+    .catch(error => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        showAlert('Refresh failed. Please try again.', 'danger');
+    });
+}
+
+function clearTeamSelection() {
+    // In real implementation, this would clear the session
+    sessionStorage.removeItem('selectedTeam');
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-dismiss after 3 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

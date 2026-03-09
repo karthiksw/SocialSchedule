@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metrics Dashboard - Performance Insights</title>
+    
+    <!-- Bootstrap CSS with dark theme -->
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-graph-up-arrow"></i> Performance Insights
+            </a>
+            
+            <!-- Team Selection Dropdown - Top Right -->
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-people-fill"></i> 
+                        
+                            
+                            FirstTeam
+                        
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        
+                        <li>
+                            <a class="dropdown-item team-select-link" href="#" data-team-id="1" data-team-name="FirstTeam">
+                                <i class="bi bi-people"></i> FirstTeam
+                                
+                                    <i class="bi bi-check-circle text-success ms-2"></i>
+                                
+                            </a>
+                        </li>
+                        
+                        <li>
+                            <a class="dropdown-item team-select-link" href="#" data-team-id="2" data-team-name="Sample Development Team">
+                                <i class="bi bi-people"></i> Sample Development Team
+                                
+                            </a>
+                        </li>
+                        
+                        <li>
+                            <a class="dropdown-item team-select-link" href="#" data-team-id="3" data-team-name="Test Team">
+                                <i class="bi bi-people"></i> Test Team
+                                
+                            </a>
+                        </li>
+                        
+                        <li>
+                            <a class="dropdown-item team-select-link" href="#" data-team-id="4" data-team-name="SecondTeam">
+                                <i class="bi bi-people"></i> SecondTeam
+                                
+                            </a>
+                        </li>
+                        
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="/teams">
+                                <i class="bi bi-plus-circle"></i> Manage Teams
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Layout Container -->
+    <div class="container-fluid" style="margin-top: 60px; min-height: calc(100vh - 60px); display: flex; flex-direction: column;">
+        <div class="row flex-grow-1">
+            <!-- Sidebar Navigation -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar bg-dark">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link " 
+                               href="/metrics"
+                               data-auto-refresh="true">
+                                <i class="bi bi-graph-up"></i> Metrics Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link " href="/insights">
+                                <i class="bi bi-lightbulb"></i> Performance Insights
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link " href="/teams">
+                                <i class="bi bi-gear"></i> Team Configuration
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link " href="/batch-jobs">
+                                <i class="bi bi-clock-history"></i> Batch Jobs
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 d-flex flex-column">
+                <!-- Flash Messages -->
+                
+                    
+                        <div class="mt-3">
+                            
+                                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                    PostgreSQL query error: &#39;MockMetric&#39; object is not subscriptable... Check logs for details.
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            
+                        </div>
+                    
+                
+
+                <!-- Main Content -->
+                <div class="my-4 flex-grow-1">
+                    
+<!-- Dashboard View Selection -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1><i class="bi bi-graph-up"></i> Metrics Dashboard</h1>
+            <div class="btn-group" role="group">
+                <input type="radio" class="btn-check" name="dashboardView" id="teamSnapshot" autocomplete="off" checked>
+                <label class="btn btn-outline-primary" for="teamSnapshot">
+                    <i class="bi bi-people"></i> Team
+                </label>
+
+                <input type="radio" class="btn-check" name="dashboardView" id="individualSnapshot" autocomplete="off">
+                <label class="btn btn-outline-primary" for="individualSnapshot">
+                    <i class="bi bi-person"></i> Individual
+                </label>
+
+                <input type="radio" class="btn-check" name="dashboardView" id="releaseSnapshot" autocomplete="off">
+                <label class="btn btn-outline-primary" for="releaseSnapshot">
+                    <i class="bi bi-box"></i> Release
+                </label>
+
+                <input type="radio" class="btn-check" name="dashboardView" id="sprintSnapshot" autocomplete="off">
+                <label class="btn btn-outline-primary" for="sprintSnapshot">
+                    <i class="bi bi-lightning"></i> Sprint
+                </label>
+
+                <input type="radio" class="btn-check" name="dashboardView" id="repositoryView" autocomplete="off">
+                <label class="btn btn-outline-primary" for="repositoryView">
+                    <i class="bi bi-folder"></i> Repository
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Time Period Filter -->
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-secondary">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-calendar3 text-secondary me-2"></i>
+                        <strong>Time Period:</strong>
+                        <span class="text-muted ms-2">Filter metrics by date range</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <label for="daysFilter" class="form-label me-2 mb-0">Show last:</label>
+                        <select class="form-select form-select-sm" id="daysFilter" style="width: auto;">
+                            <option value="7" >7 days</option>
+                            <option value="14" >14 days</option>
+                            <option value="30" selected>30 days</option>
+                            <option value="60" >60 days</option>
+                            <option value="180" >180 days</option>
+                            <option value="360" >360 days</option>
+                        </select>
+                        <div class="ms-3 text-muted small">
+                            <i class="bi bi-info-circle"></i> 
+                            Data updates automatically when you change the time period
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Team Selection Alert for users without a team -->
+
+<!-- Data Refresh Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-clock-history text-info me-2"></i>
+                        <strong>Data Last Refreshed:</strong> 
+                        
+                            <span class="text-warning">Never refreshed</span>
+                            <small class="text-muted ms-2">Click refresh to load latest data</small>
+                        
+                        <br>
+                        <small class="text-info">
+                            <i class="bi bi-info-circle"></i>
+                            Refresh fetches data from PostgreSQL filtered by selected time period and repositories
+                        </small>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-info btn-sm" onclick="refreshData()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Refresh Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- Dashboard Content Based on Selected View -->
+<div class="dashboard-content">
+    <!-- Team/Individual/Release/Sprint Views (Default Content) -->
+    <div id="defaultDashboard" class="dashboard-view active">
+        <!-- This will be the main dashboard with tiles and charts -->
+        <!-- Main Dashboard Content for Team/Individual/Release/Sprint Views -->
+
+<!-- Dashboard Summary Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Lines of Code</h6>
+                        <h2 class="mb-0" data-metric="total_lines_of_code">0</h2>
+                        <small>Aggregated across <span data-metric="repositories_analyzed">0</span> selected repositories</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-code-slash" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Active Contributors</h6>
+                        <h2 class="mb-0" data-metric="active_contributors">0</h2>
+                        <small>Unique developers</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-people" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Pull Requests</h6>
+                        <h2 class="mb-0" data-metric="total_prs">0</h2>
+                        <small><span data-metric="avg_lines_per_pr">0</span> avg lines/PR</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-git" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-warning text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Commits</h6>
+                        <h2 class="mb-0" data-metric="total_commits">0</h2>
+                        <small>All repositories</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 1: TEAM OVERVIEW & BASIC METRICS
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6><i class="bi bi-bar-chart"></i> Technology Distribution</h6>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="View options">
+                        <input type="radio" class="btn-check" name="techViewOptions" id="techListView" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="techListView">
+                            <i class="bi bi-list-ul"></i> List
+                        </label>
+                        <input type="radio" class="btn-check" name="techViewOptions" id="techChartView" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="techChartView">
+                            <i class="bi bi-bar-chart"></i> Chart
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" data-section="technology_breakdown">
+                
+                    <div class="text-center py-4">
+                        <i class="bi bi-code-slash display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No technology data available</p>
+                        <small class="text-muted">Configure repositories and collect metrics to see breakdown</small>
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6><i class="bi bi-person-badge"></i> Team Contributors</h6>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Contributor view options">
+                        <input type="radio" class="btn-check" name="contributorViewOptions" id="contributorTableView" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="contributorTableView">
+                            <i class="bi bi-table"></i> Table
+                        </label>
+                        <input type="radio" class="btn-check" name="contributorViewOptions" id="contributorGridView" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="contributorGridView">
+                            <i class="bi bi-grid"></i> Grid
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" data-section="contributors_list">
+                
+                    <div class="text-center py-4" style="height: 350px; display: flex; flex-direction: column; justify-content: center;">
+                        <i class="bi bi-people display-4 text-muted mb-3"></i>
+                        <h6 class="text-muted">No contributors found</h6>
+                        <p class="text-muted small mb-0">Collect GitHub metrics to see active contributors</p>
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 2: DEVELOPMENT ACTIVITY METRICS
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6><i class="bi bi-git"></i> Pull Request Summary</h6>
+            </div>
+            <div class="card-body" data-section="pr_status">
+                <div class="table-responsive">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <td><i class="bi bi-check-circle text-success me-2"></i><strong>Merged/Approved</strong></td>
+                                <td class="text-end">
+                                    <h4 class="text-success mb-0" data-metric="approved_prs">0</h4>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-x-circle text-danger me-2"></i><strong>Rejected/Closed</strong></td>
+                                <td class="text-end">
+                                    <h4 class="text-danger mb-0" data-metric="rejected_prs">0</h4>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-clock text-warning me-2"></i><strong>Pending</strong></td>
+                                <td class="text-end">
+                                    <h4 class="text-warning mb-0" data-metric="pending_prs">0</h4>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="border-top">
+                            <tr>
+                                <th scope="row"><i class="bi bi-graph-up me-2"></i><strong>Total PRs</strong></th>
+                                <th class="text-end">
+                                    <h4 class="text-primary mb-0" data-metric="total_prs">0</h4>
+                                </th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                    <div class="text-center mt-3">
+                        <small class="text-muted">No pull request data available for selected period</small>
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6><i class="bi bi-trophy"></i> Top Committers</h6>
+            </div>
+            <div class="card-body" data-section="top_committers">
+                
+                    <div class="text-center py-4">
+                        <i class="bi bi-trophy display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No commit data available</p>
+                        <small class="text-muted">Collect GitHub metrics to see top committers</small>
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 3: QUALITY METRICS (First Row)
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Pull Request Quality
+                </h5>
+                <span class="badge bg-info">Quality Metrics</span>
+            </div>
+            <div class="card-body">
+                
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-users me-1"></i>Review Metrics</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Reviewers per PR</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Time to First Review</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">0h</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>PRs with Reviews</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-comments me-1"></i>Discussion Metrics</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Comments per PR</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Light Discussion (0-2)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Heavy Discussion (8+)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-clock me-1"></i>Timing & Rejection</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Merge Time</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">0h</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Rejection Rate</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">0%</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Success Rate</td>
+                                    <td class="text-end">
+                                        
+                                        <span class="badge bg-success">100%</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-code me-2"></i>Code Quality & Complexity
+                </h5>
+                
+                    
+                    
+                        <span class="badge bg-info">Good</span>
+                    
+                
+            </div>
+            <div class="card-body">
+                
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-layer-group me-1"></i>Commit Complexity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Large Commits (>500 lines)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Medium Commits (50-500 lines)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Small Commits (<50 lines)</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-tags me-1"></i>Commit Patterns</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Feature Commits</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Bug Fix Commits</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Refactor Commits</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-sync-alt me-1"></i>Code Churn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Files per Commit</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">0.0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Max Files in Commit</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Repositories Analyzed</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-primary">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 4: FREQUENCY & PATTERN METRICS
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-area me-2"></i>Code Frequency
+                </h5>
+                
+                    
+                    
+                        <span class="badge bg-info"><i class="fas fa-minus"></i> Stable</span>
+                    
+                
+            </div>
+            <div class="card-body">
+                
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-calendar-alt me-1"></i>Yearly Activity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Lines Added</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Lines Deleted</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Net Change</td>
+                                    <td class="text-end">
+                                        
+                                        <span class="badge bg-success">
+                                            0
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-chart-line me-1"></i>Weekly Averages</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Additions/Week</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Avg Deletions/Week</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Repositories</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-clock me-1"></i>Recent Activity (Last 4 Weeks)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Added</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Deleted</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Weekly Avg</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>File Change Patterns
+                </h5>
+                
+                    
+                    
+                        <span class="badge bg-success">Low Maintenance</span>
+                    
+                
+            </div>
+            <div class="card-body">
+                
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-edit me-1"></i>Change Types</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Modifications</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Additions</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Deletions</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-borderless text-light">
+                            <thead>
+                                <tr class="border-bottom border-secondary">
+                                    <th colspan="2" class="text-primary"><i class="fas fa-fire me-1"></i>Hotspot Analysis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>High Churn Files</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-danger">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Total Files</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Churn Ratio</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-warning">0%</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     SECTION 5: CODE OWNERSHIP (Full Width)
+     ============================================= -->
+<div class="row mb-4">
+    <div class="col-md-12 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users-cog me-2"></i>Code Ownership Distribution
+                </h5>
+                
+                    
+                    
+                        <span class="badge bg-success"><i class="fas fa-check-circle"></i> Low Risk</span>
+                    
+                
+            </div>
+            <div class="card-body">
+                
+                    <div class="row">
+                        <!-- Top Contributors Table -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-primary"><i class="fas fa-user-friends me-1"></i>Top Contributors</h6>
+                            
+                                <small class="text-muted">No contributor data available</small>
+                            
+                        </div>
+                        
+                        <!-- Bus Factor Analysis Table -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-primary"><i class="fas fa-shield-alt me-1"></i>Bus Factor Analysis</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-borderless text-light">
+                                    <tbody>
+                                        <tr>
+                                            <td>Critical Files</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-danger">0</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Ownership Concentration</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-warning">0%</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Risk Assessment</td>
+                                            <td class="text-end">
+                                                
+                                                <span class="badge bg-success">
+                                                    Low
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Collaboration Patterns Table -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-primary"><i class="fas fa-handshake me-1"></i>Collaboration Patterns</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-borderless text-light">
+                                    <tbody>
+                                        <tr>
+                                            <td>Cross-Developer Files</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-success">0</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Collaborative Developers</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-info">0</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Siloed Developers</td>
+                                            <td class="text-end">
+                                                <span class="badge bg-warning">0</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ownership Distribution Summary Table -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom border-secondary pb-2">
+                                <i class="fas fa-chart-pie me-1"></i>File Ownership Distribution Summary
+                            </h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover text-light">
+                                    <thead class="border-bottom border-secondary">
+                                        <tr>
+                                            <th><i class="fas fa-crown me-1"></i>Primary Owners</th>
+                                            <th class="text-center"><i class="fas fa-share-alt me-1"></i>Shared Ownership</th>
+                                            <th class="text-center"><i class="fas fa-question-circle me-1"></i>Orphaned Files</th>
+                                            <th class="text-center">Total Files</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-success fs-6">0</span>
+                                                <small class="text-muted ms-2">Files with clear owners</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-info fs-6">0</span>
+                                                <small class="text-muted d-block">Shared files</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-warning fs-6">0</span>
+                                                <small class="text-muted d-block">No clear owner</small>
+                                            </td>
+                                            <td class="text-center">
+                                                
+                                                <span class="badge bg-primary fs-6">0</span>
+                                                <small class="text-muted d-block">All tracked files</small>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     JAVASCRIPT FOR VIEW SWITCHING
+     ============================================= -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Technology view switching
+    const techListView = document.getElementById('techListView');
+    const techChartView = document.getElementById('techChartView');
+    const techListContainer = document.getElementById('techListContainer');
+    const techChartContainer = document.getElementById('techChartContainer');
+
+    if (techListView && techChartView) {
+        techListView.addEventListener('change', function() {
+            if (this.checked) {
+                techListContainer.style.display = 'block';
+                techChartContainer.style.display = 'none';
+            }
+        });
+
+        techChartView.addEventListener('change', function() {
+            if (this.checked) {
+                techListContainer.style.display = 'none';
+                techChartContainer.style.display = 'block';
+                // Initialize chart here if needed
+            }
+        });
+    }
+
+    // Contributor view switching
+    const contributorTableView = document.getElementById('contributorTableView');
+    const contributorGridView = document.getElementById('contributorGridView');
+    const contributorTableContainer = document.getElementById('contributorTableContainer');
+    const contributorGridContainer = document.getElementById('contributorGridContainer');
+
+    if (contributorTableView && contributorGridView) {
+        contributorTableView.addEventListener('change', function() {
+            if (this.checked) {
+                contributorTableContainer.style.display = 'block';
+                contributorGridContainer.style.display = 'none';
+            }
+        });
+
+        contributorGridView.addEventListener('change', function() {
+            if (this.checked) {
+                contributorTableContainer.style.display = 'none';
+                contributorGridContainer.style.display = 'block';
+            }
+        });
+    }
+});
+</script>
+    </div>
+    
+    <!-- Individual View -->
+    <div id="individualDashboard" class="dashboard-view" style="display: none;">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-person-badge"></i> Individual Developer Metrics</h5>
+                        <small class="text-muted">Performance breakdown for each team member</small>
+                    </div>
+                    <div class="card-body">
+                        
+                        <div class="text-center py-4">
+                            <i class="bi bi-person-plus display-1 text-muted"></i>
+                            <h6 class="mt-2">No team members configured</h6>
+                            <p class="text-muted">Add team members in the Team Configuration to see individual metrics.</p>
+                            <a href="/teams" class="btn btn-outline-primary">
+                                <i class="bi bi-gear"></i> Configure Team Members
+                            </a>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Repository View -->
+    <div id="repositoryDashboard" class="dashboard-view" style="display: none;">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-folder"></i> Repository Metrics</h5>
+                        <small class="text-muted">Repository-wise breakdown of all metrics</small>
+                    </div>
+                    <div class="card-body">
+                        
+                        <div class="text-center py-4">
+                            <i class="bi bi-folder display-1 text-muted"></i>
+                            <h6 class="mt-2">No repository metrics available</h6>
+                            <p class="text-muted">Configure GitHub settings and scan repositories to collect metrics.</p>
+                            <a href="/teams" class="btn btn-outline-primary">
+                                <i class="bi bi-gear"></i> Configure GitHub
+                            </a>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Jira Metrics Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-kanban"></i> Jira Metrics</h5>
+            </div>
+            <div class="card-body">
+                
+                <div class="text-center py-4">
+                    <i class="bi bi-kanban display-1 text-muted"></i>
+                    <h6 class="mt-2">No Jira metrics available</h6>
+                    <p class="text-muted">Configure Jira settings to collect issue and project metrics.</p>
+                    <a href="/teams#tools-tab" class="btn btn-outline-primary">
+                        <i class="bi bi-gear"></i> Configure Jira
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SonarCube Metrics Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-shield-check"></i> SonarCube Metrics</h5>
+            </div>
+            <div class="card-body">
+                
+                <div class="text-center py-4">
+                    <i class="bi bi-shield-check display-1 text-muted"></i>
+                    <h6 class="mt-2">No SonarCube metrics available</h6>
+                    <p class="text-muted">Configure SonarCube settings to collect code quality metrics.</p>
+                    <a href="/teams#tools-tab" class="btn btn-outline-primary">
+                        <i class="bi bi-gear"></i> Configure SonarCube
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Refresh Section -->
+<div class="card">
+    <div class="card-header">
+        <h6><i class="bi bi-arrow-clockwise"></i> Data Management</h6>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <!-- Refresh Data Button -->
+            <div class="col-md-6">
+                <button type="button" class="btn btn-primary w-100" onclick="refreshData()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh Dashboard
+                </button>
+                <small class="text-muted">Shows latest data from database</small>
+            </div>
+            
+            <!-- Trigger Collection Button -->
+            <div class="col-md-6">
+                <button type="button" class="btn btn-outline-success w-100" onclick="triggerDataCollection()">
+                    <i class="bi bi-cloud-download"></i> Trigger Collection
+                </button>
+                <small class="text-muted">Fetch fresh data from external tools</small>
+            </div>
+        </div>
+        
+        <!-- Test Data Section (Development) -->
+        <hr>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <button type="button" class="btn btn-outline-warning w-100" onclick="createTestData()">
+                    <i class="bi bi-flask"></i> Create Test Data
+                </button>
+                <small class="text-muted">Generate sample data for testing</small>
+            </div>
+            
+            <!-- Data Status -->
+            <div class="col-md-6">
+                <div class="text-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> Data Flow:<br>
+                        External Tools → Batch Job → PostgreSQL → Dashboard
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize dashboard view switching
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔄 DOM Content Loaded - Initializing...');
+    
+    initializeDashboardViews();
+    setDropdownFromURL();
+    
+    // CRITICAL: Add event listener for days filter dropdown
+    const daysFilter = document.getElementById('daysFilter');
+    if (daysFilter) {
+        console.log('✅ Days filter dropdown found, attaching event listener...');
+        
+        // Remove any existing event listeners first
+        daysFilter.removeEventListener('change', onDaysFilterChange);
+        
+        // Add the event listener
+        daysFilter.addEventListener('change', function(event) {
+            console.log('🔔 DROPDOWN CHANGE EVENT TRIGGERED!');
+            console.log('🔔 New value:', event.target.value);
+            onDaysFilterChange();
+        });
+        
+        console.log('✅ Event listener attached successfully');
+        
+        // Test the event listener
+        console.log('🧪 Testing dropdown functionality...');
+        console.log('   Current value:', daysFilter.value);
+        console.log('   Available options:', Array.from(daysFilter.options).map(o => o.value));
+    } else {
+        console.error('❌ Days filter dropdown NOT found!');
+    }
+});
+
+function initializeDashboardViews() {
+    // Get all dashboard view radio buttons
+    const viewButtons = document.querySelectorAll('input[name="dashboardView"]');
+    const defaultDashboard = document.getElementById('defaultDashboard');
+    const repositoryDashboard = document.getElementById('repositoryDashboard');
+    
+    // Add event listeners to handle view switching
+    viewButtons.forEach(button => {
+        button.addEventListener('change', function() {
+            if (this.checked) {
+                handleViewChange(this.id);
+            }
+        });
+    });
+}
+
+function handleViewChange(viewId) {
+    const defaultDashboard = document.getElementById('defaultDashboard');
+    const individualDashboard = document.getElementById('individualDashboard');
+    const repositoryDashboard = document.getElementById('repositoryDashboard');
+    
+    // Hide all dashboard views
+    if (defaultDashboard) defaultDashboard.style.display = 'none';
+    if (individualDashboard) individualDashboard.style.display = 'none';
+    if (repositoryDashboard) repositoryDashboard.style.display = 'none';
+    
+    // Show the selected view
+    if (viewId === 'individualSnapshot') {
+        if (individualDashboard) {
+            individualDashboard.style.display = 'block';
+        }
+    } else if (viewId === 'repositoryView') {
+        if (repositoryDashboard) {
+            repositoryDashboard.style.display = 'block';
+        }
+    } else {
+        // Show default dashboard for Team, Release, Sprint views
+        if (defaultDashboard) {
+            defaultDashboard.style.display = 'block';
+        }
+    }
+}
+
+function showRefreshingState(button) {
+    button.disabled = true;
+    button.innerHTML = '<i class="bi bi-arrow-clockwise me-1 spinner-border spinner-border-sm"></i> Refreshing...';
+}
+
+function onDaysFilterChange() {
+    // DEBUGGING: Console log to verify function is called
+    console.log('🔔 ONCHANGE TRIGGERED - FUNCTION CALLED!');
+    
+    // Get the selected days value
+    const selectedDays = document.getElementById('daysFilter').value;
+    console.log(`🔄 Days filter changed to: ${selectedDays} days`);
+
+    // Show loading indicator
+    const daysFilter = document.getElementById('daysFilter');
+    const originalColor = daysFilter.style.backgroundColor;
+    daysFilter.style.backgroundColor = '#e3f2fd';
+    daysFilter.disabled = true;
+
+    // Use the PostgreSQL-only refresh to update data immediately
+    console.log(`🔄 Auto-refreshing PostgreSQL data for last ${selectedDays} days`);
+
+    // Navigate to metrics page with updated filter - this will trigger a refresh with new filter
+    window.location.href = `/metrics?days=${selectedDays}`;
+}
+
+function refreshData() {
+    const selectedDays = document.getElementById('daysFilter').value;
+    const refreshButton = event.target;
+    
+    // Clear team-specific cache before refreshing
+    const teamId = '1';
+    clearTeamCache(teamId);
+    
+    // Show loading state
+    const originalText = refreshButton.innerHTML;
+    refreshButton.innerHTML = '<i class="bi bi-arrow-clockwise spinner-border spinner-border-sm me-1"></i> Refreshing...';
+    refreshButton.disabled = true;
+    
+    // Reset dashboard to zero values during refresh
+    resetDashboardToZero();
+    
+    console.log(`🔄 Manual refresh: PostgreSQL data for last ${selectedDays} days`);
+    
+    // Use the PostgreSQL-only refresh endpoint
+    const formData = new FormData();
+    formData.append('days', selectedDays);
+    
+    fetch(`/refresh-data/1`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            // Redirect to metrics page with updated filter to show refreshed data
+            window.location.href = `/metrics?days=${selectedDays}`;
+        } else {
+            throw new Error('PostgreSQL refresh failed');
+        }
+    })
+    .catch(error => {
+        console.error('Error refreshing PostgreSQL data:', error);
+        
+        // Reset button state
+        refreshButton.innerHTML = originalText;
+        refreshButton.disabled = false;
+        
+        // Show error message
+        showAlert('Failed to refresh data from PostgreSQL. Please check if data exists for the selected period.', 'warning');
+    });
+}
+
+/**
+ * Clear team-specific cache
+ */
+function clearTeamCache(teamId) {
+    if (typeof window.clearTeamCache === 'function') {
+        window.clearTeamCache(teamId);
+    } else {
+        console.log(`🗑️ Clearing cache for team ${teamId}`);
+        
+        // Clear localStorage cache
+        const cacheKeys = Object.keys(localStorage).filter(key => 
+            key.includes(`team_${teamId}`) || 
+            key.includes(`metrics_${teamId}`) ||
+            key.includes(`dashboard_${teamId}`)
+        );
+        
+        cacheKeys.forEach(key => {
+            localStorage.removeItem(key);
+        });
+        
+        // Clear sessionStorage cache
+        const sessionKeys = Object.keys(sessionStorage).filter(key => 
+            key.includes(`team_${teamId}`) || 
+            key.includes(`metrics_${teamId}`) ||
+            key.includes(`dashboard_${teamId}`)
+        );
+        
+        sessionKeys.forEach(key => {
+            sessionStorage.removeItem(key);
+        });
+    }
+}
+
+/**
+ * Reset dashboard to show zero values
+ */
+function resetDashboardToZero() {
+    if (typeof window.resetDashboardToZero === 'function') {
+        window.resetDashboardToZero();
+    } else {
+        console.log('🔄 Resetting dashboard to zero values');
+        
+        // Reset metric displays to zero
+        const metricElements = document.querySelectorAll('[data-metric]');
+        metricElements.forEach(el => {
+            const metricType = el.getAttribute('data-metric');
+            if (metricType.includes('total_') || metricType.includes('active_') || metricType.includes('dev_')) {
+                if (metricType.includes('_prs') || metricType.includes('_commits') || metricType.includes('_reviews')) {
+                    el.textContent = '0';
+                } else if (metricType.includes('lines')) {
+                    el.innerHTML = '<span class="text-success">+0</span> / <span class="text-danger">-0</span>';
+                } else {
+                    el.textContent = '0';
+                }
+                el.style.color = '#6c757d'; // Gray color for zero values
+            }
+        });
+        
+        // Reset sections that show "No data" messages
+        const sections = document.querySelectorAll('[data-section]');
+        sections.forEach(section => {
+            const sectionType = section.getAttribute('data-section');
+            if (sectionType === 'technology_breakdown' || sectionType === 'contributors_list' || sectionType === 'top_committers') {
+                section.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="bi bi-info-circle display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No data available</p>
+                        <small class="text-muted">Refreshing data...</small>
+                    </div>
+                `;
+            }
+        });
+    }
+}
+
+function triggerDataCollection() {
+    const selectedDays = document.getElementById('daysFilter').value;
+    
+    if (confirm('This will fetch fresh data from external tools (GitHub, Jira, SonarCube). This may take a few minutes. Continue?')) {
+        // Show loading indicator
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-spinner"></i> Collecting...';
+        button.disabled = true;
+        
+        // Trigger collection with batch flag
+        const formData = new FormData();
+        formData.append('days', selectedDays);
+        formData.append('trigger_batch', 'true');
+        
+        fetch(`/refresh-data/1`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.text();
+            }
+            throw new Error('Collection failed');
+        })
+        .then(() => {
+            // Redirect to show results
+            window.location.href = `/metrics?days=${selectedDays}`;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            button.innerHTML = originalText;
+            button.disabled = false;
+            alert('Failed to trigger data collection. Please try again.');
+        });
+    }
+}
+
+function createTestData() {
+    if (confirm('This will create sample test data for development. Continue?')) {
+        // Show loading indicator
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-spinner"></i> Creating...';
+        button.disabled = true;
+        
+        fetch('/api/seed-test-data', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert(`Test data created successfully! ${data.data.metrics_created} metrics generated.`);
+                // Refresh page to show new data
+                window.location.reload();
+            } else {
+                alert(`Failed to create test data: ${data.message}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to create test data. Please try again.');
+        })
+        .finally(() => {
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+    }
+}
+
+function setDropdownFromURL() {
+    // Get days parameter from current URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const daysParam = urlParams.get('days');
+    
+    // Set dropdown value if parameter exists
+    const daysSelect = document.getElementById('daysFilter');
+    if (daysSelect && daysParam) {
+        console.log('Setting dropdown to:', daysParam);
+        daysSelect.value = daysParam;
+        
+        // Double-check that it was set correctly
+        setTimeout(() => {
+            console.log('Dropdown value after setting:', daysSelect.value);
+        }, 100);
+    } else {
+        console.log('No days parameter found, using default');
+    }
+}
+
+// Initialize charts when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initializeMetricsCharts();
+    initializeTechnologyViewToggle();
+    initializeContributorViewToggle();
+});
+
+/**
+ * Initialize technology view toggle functionality
+ */
+function initializeTechnologyViewToggle() {
+    const listViewRadio = document.getElementById('techListView');
+    const chartViewRadio = document.getElementById('techChartView');
+    const listContainer = document.getElementById('techListContainer');
+    const chartContainer = document.getElementById('techChartContainer');
+    const chartTypeSelector = document.getElementById('chartTypeSelector');
+    
+    if (!listViewRadio || !chartViewRadio || !listContainer || !chartContainer) {
+        console.log('Technology view toggle elements not found');
+        return;
+    }
+    
+    let technologyChart = null;
+    
+    // Add event listeners for view switching
+    listViewRadio.addEventListener('change', function() {
+        if (this.checked) {
+            listContainer.style.display = 'block';
+            chartContainer.style.display = 'none';
+        }
+    });
+    
+    chartViewRadio.addEventListener('change', function() {
+        if (this.checked) {
+            listContainer.style.display = 'none';
+            chartContainer.style.display = 'block';
+            
+            // Initialize chart if not already created
+            if (!technologyChart) {
+                technologyChart = createTechnologyChart();
+            }
+        }
+    });
+    
+    // Add event listener for chart type changes
+    if (chartTypeSelector) {
+        chartTypeSelector.addEventListener('change', function() {
+            if (technologyChart) {
+                // Destroy existing chart
+                technologyChart.destroy();
+                // Create new chart with selected type
+                technologyChart = createTechnologyChart(this.value);
+            }
+        });
+    }
+}
+
+/**
+ * Create the technology chart
+ */
+function createTechnologyChart(chartType = 'doughnut') {
+    const canvas = document.getElementById('technologyChart');
+    const dataScript = document.getElementById('technologyData');
+    
+    if (!canvas || !dataScript) {
+        console.error('Technology chart elements not found');
+        return null;
+    }
+    
+    try {
+        // Parse the data from the script tag
+        const technologyData = JSON.parse(dataScript.textContent);
+        
+        // Prepare data for Chart.js
+        const labels = Object.keys(technologyData);
+        const data = Object.values(technologyData);
+        
+        // Generate colors for each technology
+        const colors = generateColors(labels.length);
+        
+        const ctx = canvas.getContext('2d');
+        
+        // Configure chart options based on type
+        const isHorizontal = chartType === 'horizontalBar';
+        const isPieOrDoughnut = ['pie', 'doughnut'].includes(chartType);
+        
+        // Convert horizontalBar to bar with indexAxis
+        const actualChartType = chartType === 'horizontalBar' ? 'bar' : chartType;
+        
+        const chartConfig = {
+            type: actualChartType,
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Lines of Code',
+                    data: data,
+                    backgroundColor: isPieOrDoughnut ? colors.background : colors.background[0],
+                    borderColor: isPieOrDoughnut ? colors.border : colors.border[0],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: isHorizontal ? 'y' : 'x',
+                plugins: {
+                    legend: {
+                        display: isPieOrDoughnut,
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || (isHorizontal ? context.parsed.x : context.parsed.y) || 0;
+                                if (isPieOrDoughnut) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${value.toLocaleString()} lines (${percentage}%)`;
+                                } else {
+                                    return `${label}: ${value.toLocaleString()} lines`;
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: isPieOrDoughnut ? {} : {
+                    [isHorizontal ? 'x' : 'y']: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        };
+        
+        const chart = new Chart(ctx, chartConfig);
+        
+        console.log(`Technology chart created successfully (${chartType})`);
+        return chart;
+        
+    } catch (error) {
+        console.error('Error creating technology chart:', error);
+        return null;
+    }
+}
+
+/**
+ * Generate colors for chart
+ */
+function generateColors(count) {
+    const backgroundColors = [
+        'rgba(54, 162, 235, 0.8)',   // Blue
+        'rgba(255, 99, 132, 0.8)',   // Red
+        'rgba(255, 205, 86, 0.8)',   // Yellow
+        'rgba(75, 192, 192, 0.8)',   // Teal
+        'rgba(153, 102, 255, 0.8)',  // Purple
+        'rgba(255, 159, 64, 0.8)',   // Orange
+        'rgba(199, 199, 199, 0.8)',  // Gray
+        'rgba(83, 102, 255, 0.8)',   // Indigo
+        'rgba(255, 99, 255, 0.8)',   // Pink
+        'rgba(99, 255, 132, 0.8)'    // Light Green
+    ];
+    
+    const borderColors = backgroundColors.map(color => color.replace('0.8', '1'));
+    
+    return {
+        background: backgroundColors.slice(0, count),
+        border: borderColors.slice(0, count)
+    };
+}
+
+/**
+ * Initialize contributor view toggle functionality
+ */
+function initializeContributorViewToggle() {
+    const gridViewRadio = document.getElementById('contributorGridView');
+    const listViewRadio = document.getElementById('contributorListView');
+    const gridContainer = document.getElementById('contributorGridContainer');
+    const listContainer = document.getElementById('contributorListContainer');
+    
+    if (!gridViewRadio || !listViewRadio || !gridContainer || !listContainer) {
+        console.log('Contributor view toggle elements not found');
+        return;
+    }
+    
+    // Add event listeners for view switching
+    gridViewRadio.addEventListener('change', function() {
+        if (this.checked) {
+            gridContainer.style.display = 'block';
+            listContainer.style.display = 'none';
+            console.log('Switched to contributor grid view');
+        }
+    });
+    
+    listViewRadio.addEventListener('change', function() {
+        if (this.checked) {
+            gridContainer.style.display = 'none';
+            listContainer.style.display = 'block';
+            console.log('Switched to contributor list view');
+        }
+    });
+    
+    console.log('Contributor view toggle initialized successfully');
+}
+</script>
+
+
+                </div>
+                
+                <!-- Footer - Now aligned with main content -->
+                <footer class="bg-dark text-light py-4 mt-auto rounded-top">
+                    <div class="container-fluid">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h6 class="mb-2">
+                                    <i class="bi bi-graph-up-arrow text-primary me-2"></i>
+                                    Performance Insights
+                                </h6>
+                                <p class="text-muted mb-0 small">Comprehensive team performance analytics and insights.</p>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center">
+                                    <div class="mb-2 mb-md-0 me-md-3">
+                                        <small class="text-muted">
+                                            <i class="bi bi-heart-fill text-danger me-1"></i>
+                                            Built with Flask & Bootstrap
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted">
+                                            © 2024 Performance Insights
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="/static/js/main.js"></script>
+    
+    <!-- Team Selection Handler -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add click handlers for team selection
+        const teamSelectLinks = document.querySelectorAll('.team-select-link');
+        
+        teamSelectLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const teamId = this.getAttribute('data-team-id');
+                const teamName = this.getAttribute('data-team-name');
+                const currentTeamId = '1';
+                
+                console.log(`🔄 Team switch requested: ${currentTeamId} → ${teamId} (${teamName})`);
+                
+                // Only process if actually switching teams
+                if (currentTeamId && teamId !== currentTeamId) {
+                    console.log(`🗑️ Clearing cache for current team ${currentTeamId}`);
+                    
+                    // Clear cache for current team
+                    if (typeof window.clearTeamCache === 'function') {
+                        window.clearTeamCache(currentTeamId);
+                    }
+                    
+                    // Reset dashboard to zero values
+                    if (typeof window.resetDashboardToZero === 'function') {
+                        window.resetDashboardToZero();
+                    }
+                    
+                    // Show loading state
+                    showTeamSwitchLoading(teamName);
+                }
+                
+                // Navigate to team selection endpoint
+                console.log(`🚀 Navigating to team selection: /select_team/${teamId}`);
+                window.location.href = `/select_team/${teamId}`;
+            });
+        });
+        
+        function showTeamSwitchLoading(teamName) {
+            // Create loading overlay
+            const loadingOverlay = document.createElement('div');
+            loadingOverlay.id = 'teamSwitchLoading';
+            loadingOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.8);
+                z-index: 9999;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            `;
+            
+            loadingOverlay.innerHTML = `
+                <div class="text-center text-white">
+                    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5>Switching to ${teamName}</h5>
+                    <p class="text-muted">Clearing cache and loading fresh data...</p>
+                </div>
+            `;
+            
+            document.body.appendChild(loadingOverlay);
+        }
+    });
+    </script>
+    
+    
+<script src="/static/js/charts.js"></script>
+<script>
+function refreshMetrics() {
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-arrow-clockwise spinner-border spinner-border-sm"></i> Refreshing...';
+    btn.disabled = true;
+    
+    // Get selected days from dropdown instead of URL
+    const daysSelect = document.getElementById('daysFilter');
+    const selectedDays = daysSelect ? daysSelect.value : '30';
+    
+    // Call the actual refresh endpoint
+    const teamId = '1';
+    fetch(`/refresh-data/${teamId}?days=` + selectedDays, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        
+        if (response.ok) {
+            // Navigate to metrics page with selected days parameter
+            window.location.href = '/metrics?days=' + selectedDays;
+        } else {
+            showAlert('Refresh completed with some issues. Check tool configurations.', 'warning');
+        }
+    })
+    .catch(error => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        showAlert('Refresh failed. Please try again.', 'danger');
+    });
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-dismiss after 3 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+</script>
+
+</body>
+</html>

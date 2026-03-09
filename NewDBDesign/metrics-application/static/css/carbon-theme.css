@@ -1,0 +1,772 @@
+/* IBM Carbon Design Integration for Performance Insights */
+
+/* ========================================
+   Carbon Theme Customization
+   ======================================== */
+
+/* Override Carbon's default theme for our dark theme preference */
+:root {
+  /* Carbon Design Tokens - Enhanced Dark Theme */
+  --cds-background: #161616;
+  --cds-background-hover: #262626;
+  --cds-background-selected: #393939;
+  --cds-layer-01: #262626;
+  --cds-layer-02: #393939;
+  --cds-layer-03: #525252;
+  --cds-field-01: #262626;
+  --cds-field-02: #393939;
+  --cds-text-primary: #f4f4f4;
+  --cds-text-secondary: #c6c6c6;
+  --cds-text-helper: #8d8d8d;
+  --cds-border-subtle: #393939;
+  --cds-border-strong: #6f6f6f;
+  --cds-interactive-01: #0f62fe;
+  --cds-interactive-02: #393939;
+  --cds-interactive-03: #0f62fe;
+  --cds-interactive-04: #0f62fe;
+  --cds-support-01: #da1e28;
+  --cds-support-02: #198038;
+  --cds-support-03: #f1c21b;
+  --cds-support-04: #0043ce;
+  
+  /* Enhanced Design System Variables */
+  --cds-focus: #0f62fe;
+  --cds-layer-hover: rgba(255, 255, 255, 0.1);
+  --cds-support-error: var(--cds-support-01);
+  --cds-support-success: var(--cds-support-02);
+  --cds-support-warning: var(--cds-support-03);
+  --cds-support-info: var(--cds-support-04);
+  --cds-text-on-color: #ffffff;
+  --cds-text-inverse: #000000;
+  
+  /* Enhanced Gradient Variables */
+  --gradient-primary: linear-gradient(135deg, #0f62fe 0%, #4589ff 100%);
+  --gradient-success: linear-gradient(135deg, #198038 0%, #42be65 100%);
+  --gradient-warning: linear-gradient(135deg, #f1c21b 0%, #ffdd00 100%);
+  --gradient-danger: linear-gradient(135deg, #da1e28 0%, #ff6b6b 100%);
+  --gradient-info: linear-gradient(135deg, #0043ce 0%, #4589ff 100%);
+  
+  /* Enhanced Shadow Variables */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+  --shadow-glow-primary: 0 0 20px rgba(15, 98, 254, 0.3);
+  --shadow-glow-success: 0 0 20px rgba(25, 128, 56, 0.3);
+  --shadow-glow-warning: 0 0 20px rgba(241, 194, 27, 0.3);
+  
+  /* Enhanced Animation Variables */
+  --transition-smooth: all 0.3s cubic-bezier(0.2, 0, 0.38, 0.9);
+  --transition-fast: all 0.15s ease-in-out;
+}
+
+/* ========================================
+   Layout Integration
+   ======================================== */
+
+/* Enhanced page layout for better visual appeal */
+.carbon-metrics-page {
+  background: linear-gradient(135deg, var(--cds-background) 0%, #1a1a1a 100%);
+  color: var(--cds-text-primary);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.carbon-metrics-page::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 20% 20%, rgba(15, 98, 254, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(25, 128, 56, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Sidebar integration */
+.carbon-sidebar {
+  background-color: var(--cds-layer-02);
+  border-right: 1px solid var(--cds-border-subtle);
+}
+
+/* Main content area */
+.carbon-main-content {
+  background-color: var(--cds-background);
+  padding: 2rem;
+}
+
+/* ========================================
+   Carbon Card Components
+   ======================================== */
+
+.bx--tile {
+  background-color: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  transition: all 0.15s ease;
+}
+
+.bx--tile:hover {
+  background-color: var(--cds-layer-02);
+}
+
+/* Metric tiles for dashboard */
+.carbon-metric-tile {
+  padding: 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.carbon-metric-tile--primary {
+  background: linear-gradient(135deg, #0f62fe 0%, #4589ff 100%);
+  color: white;
+}
+
+.carbon-metric-tile--success {
+  background: linear-gradient(135deg, #198038 0%, #42be65 100%);
+  color: white;
+}
+
+.carbon-metric-tile--warning {
+  background: linear-gradient(135deg, #f1c21b 0%, #ffdd00 100%);
+  color: #161616;
+}
+
+.carbon-metric-tile--error {
+  background: linear-gradient(135deg, #da1e28 0%, #ff6b6b 100%);
+  color: white;
+}
+
+.carbon-metric-tile--info {
+  background: linear-gradient(135deg, #0043ce 0%, #4589ff 100%);
+  color: white;
+}
+
+.carbon-metric-value {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.carbon-metric-label {
+  font-size: 0.875rem;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.carbon-metric-icon {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-size: 1.5rem;
+  opacity: 0.7;
+}
+
+/* ========================================
+   Enhanced Carbon Metric Cards
+   ======================================== */
+
+.carbon-metric-card {
+  background: linear-gradient(135deg, var(--cds-layer-01) 0%, var(--cds-layer-02) 100%);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s cubic-bezier(0.2, 0, 0.38, 0.9);
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+}
+
+.carbon-metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.carbon-metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  transition: all 0.3s ease;
+}
+
+.carbon-metric-card--primary::before {
+  background: linear-gradient(90deg, #0f62fe 0%, #4589ff 100%);
+}
+
+.carbon-metric-card--success::before {
+  background: linear-gradient(90deg, #198038 0%, #42be65 100%);
+}
+
+.carbon-metric-card--warning::before {
+  background: linear-gradient(90deg, #f1c21b 0%, #ffdd00 100%);
+}
+
+.carbon-metric-card--danger::before {
+  background: linear-gradient(90deg, #da1e28 0%, #ff6b6b 100%);
+}
+
+.carbon-metric-card--info::before {
+  background: linear-gradient(90deg, #0043ce 0%, #4589ff 100%);
+}
+
+.carbon-metric-card__content {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.carbon-metric-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.carbon-metric-card__header h6 {
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.carbon-metric-card h2 {
+  color: var(--cds-text-primary);
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin: 0.5rem 0;
+  line-height: 1.1;
+}
+
+.carbon-metric-card h6 {
+  color: var(--cds-text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+
+.carbon-metric-card small {
+  color: var(--cds-text-secondary);
+  font-size: 0.75rem;
+  margin-top: auto;
+}
+
+.carbon-metric-card--small {
+  min-height: 100px;
+}
+
+.carbon-metric-card--small .carbon-metric-card__content {
+  padding: 1rem;
+  text-align: center;
+}
+
+.carbon-metric-card--small h6 {
+  font-size: 1.125rem;
+}
+
+.carbon-metric-card .carbon-metric-icon {
+  position: relative;
+  top: auto;
+  right: auto;
+  font-size: 1.5rem;
+  color: var(--cds-text-secondary);
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.carbon-metric-card:hover .carbon-metric-icon {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Enhanced animations for specific card types */
+.carbon-metric-card--primary:hover::before {
+  height: 6px;
+  box-shadow: 0 0 20px rgba(15, 98, 254, 0.5);
+}
+
+.carbon-metric-card--success:hover::before {
+  height: 6px;
+  box-shadow: 0 0 20px rgba(25, 128, 56, 0.5);
+}
+
+.carbon-metric-card--warning:hover::before {
+  height: 6px;
+  box-shadow: 0 0 20px rgba(241, 194, 27, 0.5);
+}
+
+.carbon-metric-card--danger:hover::before {
+  height: 6px;
+  box-shadow: 0 0 20px rgba(218, 30, 40, 0.5);
+}
+
+.carbon-metric-card--info:hover::before {
+  height: 6px;
+  box-shadow: 0 0 20px rgba(0, 67, 206, 0.5);
+}
+
+/* ========================================
+   Carbon Data Table Enhancement
+   ======================================== */
+
+.bx--data-table {
+  background-color: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+}
+
+.bx--data-table thead th {
+  background-color: var(--cds-layer-02);
+  color: var(--cds-text-primary);
+  font-weight: 600;
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+.bx--data-table tbody tr {
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+.bx--data-table tbody tr:hover {
+  background-color: var(--cds-layer-hover);
+}
+
+.bx--data-table td {
+  color: var(--cds-text-primary);
+  padding: 1rem;
+}
+
+/* ========================================
+   Carbon Accordion Integration - Enhanced
+   ======================================== */
+
+.bx--accordion {
+    background: linear-gradient(135deg, var(--cds-layer-01) 0%, var(--cds-layer-02) 100%);
+    border: 1px solid var(--cds-border-subtle);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.bx--accordion__item {
+    border-bottom: 1px solid var(--cds-border-subtle);
+    transition: all 0.3s cubic-bezier(0.2, 0, 0.38, 0.9);
+    position: relative;
+}
+
+.bx--accordion__item:last-child {
+    border-bottom: none;
+}
+
+.bx--accordion__item--active {
+    background: linear-gradient(135deg, var(--cds-layer-02) 0%, var(--cds-layer-03) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.bx--accordion__item--active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #0f62fe 0%, #4589ff 100%);
+}
+
+.bx--accordion__heading {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 1.25rem 1.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    color: var(--cds-text-primary);
+    font-size: 1.125rem;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.2, 0, 0.38, 0.9);
+    position: relative;
+}
+
+.bx--accordion__heading:hover {
+    background: linear-gradient(135deg, var(--cds-layer-hover) 0%, rgba(69, 137, 255, 0.1) 100%);
+    transform: translateY(-1px);
+}
+
+.bx--accordion__heading:focus {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+    background-color: var(--cds-layer-hover);
+}
+
+.bx--accordion__arrow {
+    margin-right: 1.25rem;
+    transition: transform 0.3s cubic-bezier(0.2, 0, 0.38, 0.9);
+    fill: var(--cds-text-secondary);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+}
+
+.bx--accordion__item--active .bx--accordion__arrow {
+    transform: rotate(180deg);
+    fill: #0f62fe;
+}
+
+.bx--accordion__title {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.bx--accordion__content {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    padding: 0 1.75rem;
+    transition: all 0.4s cubic-bezier(0.2, 0, 0.38, 0.9);
+    background: linear-gradient(135deg, var(--cds-layer-01) 0%, rgba(240, 243, 249, 0.5) 100%);
+}
+
+.bx--accordion__item--active .bx--accordion__content {
+    max-height: 2000px;
+    opacity: 1;
+    padding: 1.75rem;
+}
+
+/* Enhanced Carbon Icon Styling */
+.carbon-icon {
+    margin-right: 1rem;
+    font-size: 1.375rem;
+    color: var(--cds-text-secondary);
+    transition: all 0.3s ease;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+}
+
+.bx--accordion__item--active .carbon-icon {
+    color: #0f62fe;
+    transform: scale(1.1);
+}
+
+/* Enhanced Carbon Badges */
+.carbon-badge--info {
+    background: linear-gradient(135deg, #0f62fe 0%, #4589ff 100%);
+    color: white;
+    padding: 0.375rem 1rem;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 4px rgba(15, 98, 254, 0.3);
+}
+
+.carbon-badge--warning {
+    background: linear-gradient(135deg, #f1c21b 0%, #ffdd00 100%);
+    color: #161616;
+    padding: 0.375rem 1rem;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 4px rgba(241, 194, 27, 0.3);
+}
+
+.carbon-badge--success {
+    background: linear-gradient(135deg, #198038 0%, #42be65 100%);
+    color: white;
+    padding: 0.375rem 1rem;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 4px rgba(25, 128, 56, 0.3);
+}
+
+/* ========================================
+   Enhanced Carbon Grid System
+   ======================================== */
+
+.bx--grid {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.bx--row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -0.75rem;
+  margin-right: -0.75rem;
+  align-items: stretch;
+}
+
+.bx--col,
+.bx--col-lg-4,
+.bx--col-lg-8,
+.bx--col-lg-16,
+.bx--col-md-6,
+.bx--col-md-8,
+.bx--col-sm-4 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Responsive column widths */
+.bx--col-lg-4 {
+  flex: 0 0 25%;
+  max-width: 25%;
+}
+
+.bx--col-lg-8 {
+  flex: 0 0 50%;
+  max-width: 50%;
+}
+
+.bx--col-lg-16 {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
+.bx--col-lg-5 {
+  flex: 0 0 31.25%;
+  max-width: 31.25%;
+}
+
+.bx--col-lg-6 {
+  flex: 0 0 37.5%;
+  max-width: 37.5%;
+}
+
+/* Medium screen breakpoint */
+@media (max-width: 1056px) {
+  .bx--col-md-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+  
+  .bx--col-md-8 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/* Small screen breakpoint */
+@media (max-width: 672px) {
+  .bx--col-sm-4,
+  .bx--col-lg-4,
+  .bx--col-lg-5,
+  .bx--col-lg-6,
+  .bx--col-lg-8 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  
+  .bx--row {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+  }
+  
+  .bx--col,
+  .bx--col-lg-4,
+  .bx--col-lg-8,
+  .bx--col-lg-16,
+  .bx--col-md-6,
+  .bx--col-md-8,
+  .bx--col-sm-4 {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+/* ========================================
+   Enhanced Chart Container Integration
+   ======================================== */
+
+.carbon-chart-container {
+  background: linear-gradient(135deg, var(--cds-layer-01) 0%, var(--cds-layer-02) 100%);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.2, 0, 0.38, 0.9);
+  position: relative;
+  overflow: hidden;
+}
+
+.carbon-chart-container:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.carbon-chart-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0f62fe 0%, #4589ff 50%, #198038 100%);
+}
+
+.carbon-chart-title {
+  color: var(--cds-text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.carbon-chart-title .carbon-icon {
+  color: #0f62fe;
+  font-size: 1.5rem;
+  filter: drop-shadow(0 2px 4px rgba(15, 98, 254, 0.3));
+}
+
+/* ========================================
+   Carbon Button Integration
+   ======================================== */
+
+.bx--btn--primary {
+  background-color: var(--cds-interactive-01);
+  border-color: var(--cds-interactive-01);
+  color: white;
+}
+
+.bx--btn--secondary {
+  background-color: var(--cds-interactive-02);
+  border-color: var(--cds-border-strong);
+  color: var(--cds-text-primary);
+}
+
+.bx--btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ========================================
+   Responsive Adaptations
+   ======================================== */
+
+@media (max-width: 768px) {
+  .carbon-main-content {
+    padding: 1rem;
+  }
+  
+  .carbon-metric-tile {
+    padding: 1rem;
+  }
+  
+  .carbon-metric-value {
+    font-size: 2rem;
+  }
+}
+
+/* ========================================
+   Animation and Transitions
+   ======================================== */
+
+.carbon-fade-in {
+  animation: carbonFadeIn 0.3s ease-in-out;
+}
+
+@keyframes carbonFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.carbon-slide-in {
+  animation: carbonSlideIn 0.4s ease-out;
+}
+
+@keyframes carbonSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ========================================
+   Integration with Existing Icons
+   ======================================== */
+
+.carbon-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+}
+
+/* ========================================
+   Carbon-specific Badge Styles
+   ======================================== */
+
+.carbon-badge--success {
+  background-color: var(--cds-support-02);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.carbon-badge--warning {
+  background-color: var(--cds-support-03);
+  color: var(--cds-background);
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.carbon-badge--error {
+  background-color: var(--cds-support-01);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.carbon-badge--info {
+  background-color: var(--cds-support-04);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+} 

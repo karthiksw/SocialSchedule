@@ -1,0 +1,510 @@
+{% extends "base.html" %}
+
+{% block title %}Metrics Dashboard - Carbon Design{% endblock %}
+
+{% block content %}
+<div class="carbon-metrics-page carbon-fade-in">
+    
+    <!-- Dashboard View Selection -->
+    <div class="bx--row" style="margin-bottom: 2rem;">
+        <div class="bx--col-lg-16">
+            <div class="bx--tile" style="padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <h1 class="carbon-chart-title">
+                        <i class="bi bi-graph-up carbon-icon"></i>
+                        Metrics Dashboard
+                    </h1>
+                    <div class="bx--form-item">
+                        <div class="bx--radio-button-group">
+                            <input id="teamSnapshot" class="bx--radio-button" type="radio" value="team" name="radio-button" checked>
+                            <label for="teamSnapshot" class="bx--radio-button__label">
+                                <span class="bx--radio-button__appearance"></span>
+                                <span class="bx--radio-button__label-text">
+                                    <i class="bi bi-people"></i> Team
+                                </span>
+                            </label>
+                            
+                            <input id="individualSnapshot" class="bx--radio-button" type="radio" value="individual" name="radio-button">
+                            <label for="individualSnapshot" class="bx--radio-button__label">
+                                <span class="bx--radio-button__appearance"></span>
+                                <span class="bx--radio-button__label-text">
+                                    <i class="bi bi-person"></i> Individual
+                                </span>
+                            </label>
+                            
+                            <input id="releaseSnapshot" class="bx--radio-button" type="radio" value="release" name="radio-button">
+                            <label for="releaseSnapshot" class="bx--radio-button__label">
+                                <span class="bx--radio-button__appearance"></span>
+                                <span class="bx--radio-button__label-text">
+                                    <i class="bi bi-box"></i> Release
+                                </span>
+                            </label>
+                            
+                            <input id="sprintSnapshot" class="bx--radio-button" type="radio" value="sprint" name="radio-button">
+                            <label for="sprintSnapshot" class="bx--radio-button__label">
+                                <span class="bx--radio-button__appearance"></span>
+                                <span class="bx--radio-button__label-text">
+                                    <i class="bi bi-lightning"></i> Sprint
+                                </span>
+                            </label>
+                            
+                            <input id="repositoryView" class="bx--radio-button" type="radio" value="repository" name="radio-button">
+                            <label for="repositoryView" class="bx--radio-button__label">
+                                <span class="bx--radio-button__appearance"></span>
+                                <span class="bx--radio-button__label-text">
+                                    <i class="bi bi-folder"></i> Repository
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Period Filter -->
+    {% if session.selected_team_id %}
+    <div class="bx--row" style="margin-bottom: 2rem;">
+        <div class="bx--col-lg-16">
+            <div class="bx--tile" style="padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="bi bi-calendar3 carbon-icon" style="color: var(--cds-text-secondary);"></i>
+                        <strong style="color: var(--cds-text-primary);">Time Period:</strong>
+                        <span style="color: var(--cds-text-secondary); margin-left: 0.5rem;">Filter metrics by date range</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <label for="daysFilter" style="margin-right: 0.5rem; color: var(--cds-text-primary);">Show last:</label>
+                        <div class="bx--select">
+                            <select class="bx--select-input" id="daysFilter" onchange="onDaysFilterChangeCar()">
+                                <option value="7" {% if days_filter == 7 %}selected{% endif %}>7 days</option>
+                                <option value="14" {% if days_filter == 14 %}selected{% endif %}>14 days</option>
+                                <option value="30" {% if days_filter == 30 or not days_filter %}selected{% endif %}>30 days</option>
+                                <option value="60" {% if days_filter == 60 %}selected{% endif %}>60 days</option>
+                                <option value="180" {% if days_filter == 180 %}selected{% endif %}>180 days</option>
+                                <option value="360" {% if days_filter == 360 %}selected{% endif %}>360 days</option>
+                            </select>
+                            <svg class="bx--select__arrow" width="10" height="5" viewBox="0 0 10 5">
+                                <path d="m0 0 5 4.998L10 0z" fill-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div style="margin-left: 1rem; color: var(--cds-text-helper);">
+                            <i class="bi bi-info-circle"></i> 
+                            Data updates automatically when you change the time period
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Dashboard Content with Accordion Panels -->
+    <div class="bx--row">
+        <div class="bx--col-lg-16">
+            
+            <!-- GitHub Metrics Accordion Panel -->
+            <div class="bx--accordion carbon-slide-in" data-accordion style="margin-bottom: 2rem;">
+                <div class="bx--accordion__item">
+                    <button class="bx--accordion__heading" aria-expanded="true" 
+                            aria-controls="github-panel" data-accordion-target="#github-panel">
+                        <div class="bx--accordion__title">
+                            <i class="bi bi-github carbon-icon"></i>
+                            GitHub Metrics
+                            <span class="carbon-badge--info" style="margin-left: 1rem;">Code Quality & Collaboration</span>
+                        </div>
+                        <svg class="bx--accordion__arrow" focusable="false" preserveAspectRatio="xMidYMid meet" 
+                             xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" 
+                             aria-hidden="true">
+                            <path d="m11 8-3 3-3-3"/>
+                        </svg>
+                    </button>
+                    <div class="bx--accordion__content" id="github-panel" style="max-height: none;">
+                        <!-- Include the Carbon dashboard content -->
+                        {% include 'main_dashboard_content_carbon.html' %}
+                        
+                        <!-- Additional GitHub specific content -->
+                        <div class="bx--row" style="margin-top: 3rem;">
+                            <div class="bx--col-lg-16">
+                                <div class="carbon-chart-container">
+                                    <h3 class="carbon-chart-title">
+                                        <i class="bi bi-folder carbon-icon"></i>
+                                        Repository Metrics
+                                    </h3>
+                                    <p style="color: var(--cds-text-secondary); margin-bottom: 1.5rem;">Repository-wise breakdown of all metrics</p>
+                                    
+                                    {% if github_metrics %}
+                                        <div class="bx--data-table-container" data-table>
+                                            <table class="bx--data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th><span class="bx--table-header-label">Repository</span></th>
+                                                        <th><span class="bx--table-header-label">Lines of Code</span></th>
+                                                        <th><span class="bx--table-header-label">Contributors</span></th>
+                                                        <th><span class="bx--table-header-label">Commits</span></th>
+                                                        <th><span class="bx--table-header-label">Pull Requests</span></th>
+                                                        <th><span class="bx--table-header-label">Last Updated</span></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% set repositories = {} %}
+                                                    {% for metric in github_metrics %}
+                                                        {% set repo_name = metric.metric_name.split('_')[0] if '_' in metric.metric_name else 'Unknown' %}
+                                                        {% if repo_name not in repositories %}
+                                                            {% set _ = repositories.update({repo_name: {}}) %}
+                                                        {% endif %}
+                                                        {% set _ = repositories[repo_name].update({metric.metric_type: metric}) %}
+                                                    {% endfor %}
+                                                    
+                                                    {% for repo_name, metrics in repositories.items() %}
+                                                    <tr>
+                                                        <td>
+                                                            <span class="carbon-badge--info">{{ repo_name }}</span>
+                                                        </td>
+                                                        <td>
+                                                            {% if 'languages' in metrics %}
+                                                                {% set lang_data = metrics['languages'].value|from_json %}
+                                                                {% if lang_data %}
+                                                                    {% for lang, lines in lang_data.items() %}
+                                                                        <div style="margin-bottom: 0.25rem;">
+                                                                            <strong>{{ lang }}:</strong> 
+                                                                            <span class="carbon-badge--primary">{{ "{:,}".format(lines) }} lines</span>
+                                                                        </div>
+                                                                    {% endfor %}
+                                                                {% else %}
+                                                                    <span style="color: var(--cds-text-helper);">No data</span>
+                                                                {% endif %}
+                                                            {% else %}
+                                                                <span style="color: var(--cds-text-helper);">No data</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td style="color: var(--cds-text-helper);">Data not available</td>
+                                                        <td style="color: var(--cds-text-helper);">Data not available</td>
+                                                        <td style="color: var(--cds-text-helper);">Data not available</td>
+                                                        <td style="color: var(--cds-text-helper);">Recent</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    {% else %}
+                                        <div style="text-align: center; padding: 3rem; color: var(--cds-text-secondary);">
+                                            <i class="bi bi-folder-x" style="font-size: 4rem; margin-bottom: 1rem; display: block;"></i>
+                                            <h4 style="margin-bottom: 1rem;">No repository metrics available</h4>
+                                            <p>Configure GitHub settings and scan repositories to collect metrics.</p>
+                                            <button class="bx--btn bx--btn--primary" data-action="configure-github">
+                                                <i class="bi bi-gear"></i> Configure GitHub
+                                            </button>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jira Analytics Accordion Panel -->
+            <div class="bx--accordion carbon-slide-in" data-accordion style="margin-bottom: 2rem;">
+                <div class="bx--accordion__item">
+                    <button class="bx--accordion__heading" aria-expanded="false" 
+                            aria-controls="jira-panel" data-accordion-target="#jira-panel">
+                        <div class="bx--accordion__title">
+                            <i class="bi bi-kanban carbon-icon"></i>
+                            Jira Metrics
+                            <span class="carbon-badge--warning" style="margin-left: 1rem;">Project Management & Agile</span>
+                        </div>
+                        <svg class="bx--accordion__arrow" focusable="false" preserveAspectRatio="xMidYMid meet" 
+                             xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" 
+                             aria-hidden="true">
+                            <path d="m11 8-3 3-3-3"/>
+                        </svg>
+                    </button>
+                    <div class="bx--accordion__content" id="jira-panel">
+                        {% if jira_metrics %}
+                            <div class="bx--row">
+                                <div class="bx--col-lg-5">
+                                    <div class="carbon-chart-container">
+                                        <h4 class="carbon-chart-title">
+                                            <i class="bi bi-kanban carbon-icon"></i>
+                                            Issue Types
+                                        </h4>
+                                        <p style="color: var(--cds-text-secondary); margin-bottom: 1rem;">Jira issue distribution</p>
+                                        <canvas id="issueTypesChart" width="300" height="200"></canvas>
+                                    </div>
+                                </div>
+                                
+                                <div class="bx--col-lg-5">
+                                    <div class="carbon-chart-container">
+                                        <h4 class="carbon-chart-title">
+                                            <i class="bi bi-lightning-charge carbon-icon"></i>
+                                            Sprint Performance
+                                        </h4>
+                                        <p style="color: var(--cds-text-secondary); margin-bottom: 1rem;">Sprint completion metrics</p>
+                                        
+                                        <div class="bx--row">
+                                            <div class="bx--col-lg-16">
+                                                <div class="carbon-metric-tile carbon-metric-tile--success" style="margin-bottom: 1rem;">
+                                                    <div class="carbon-metric-value">0</div>
+                                                    <div class="carbon-metric-label">Completed Stories</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="bx--row">
+                                            <div class="bx--col-lg-8">
+                                                <div class="carbon-metric-tile carbon-metric-tile--primary">
+                                                    <div class="carbon-metric-value">0</div>
+                                                    <div class="carbon-metric-label">Story Points</div>
+                                                </div>
+                                            </div>
+                                            <div class="bx--col-lg-8">
+                                                <div class="carbon-metric-tile carbon-metric-tile--info">
+                                                    <div class="carbon-metric-value">0</div>
+                                                    <div class="carbon-metric-label">Velocity</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bx--col-lg-6">
+                                    <div class="carbon-chart-container">
+                                        <h4 class="carbon-chart-title">
+                                            <i class="bi bi-clock-history carbon-icon"></i>
+                                            Cycle Time
+                                        </h4>
+                                        <p style="color: var(--cds-text-secondary); margin-bottom: 1rem;">Development flow metrics</p>
+                                        
+                                        <div style="text-align: center;">
+                                            <div class="carbon-metric-value" style="font-size: 3rem; color: var(--cds-interactive-01);">0</div>
+                                            <div style="color: var(--cds-text-secondary); margin-bottom: 1rem;">Days Average</div>
+                                            
+                                            <div class="bx--row">
+                                                <div class="bx--col-lg-8">
+                                                    <div class="carbon-metric-tile carbon-metric-tile--success">
+                                                        <div class="carbon-metric-value">0</div>
+                                                        <div class="carbon-metric-label">Lead Time</div>
+                                                    </div>
+                                                </div>
+                                                <div class="bx--col-lg-8">
+                                                    <div class="carbon-metric-tile carbon-metric-tile--warning">
+                                                        <div class="carbon-metric-value">0</div>
+                                                        <div class="carbon-metric-label">Review Time</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div style="text-align: center; padding: 3rem; color: var(--cds-text-secondary);">
+                                <i class="bi bi-kanban" style="font-size: 4rem; margin-bottom: 1rem; display: block;"></i>
+                                <h4 style="margin-bottom: 1rem;">No Jira Data Available</h4>
+                                <p>Configure your Jira integration in Team Settings to see analytics here.</p>
+                                <button class="bx--btn bx--btn--primary" data-action="configure-jira">
+                                    Configure Jira
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- SonarCube Analytics Accordion Panel -->
+            <div class="bx--accordion carbon-slide-in" data-accordion style="margin-bottom: 2rem;">
+                <div class="bx--accordion__item">
+                    <button class="bx--accordion__heading" aria-expanded="false" 
+                            aria-controls="sonar-panel" data-accordion-target="#sonar-panel">
+                        <div class="bx--accordion__title">
+                            <i class="bi bi-shield-check carbon-icon"></i>
+                            SonarCube Analytics
+                            <span class="carbon-badge--success" style="margin-left: 1rem;">Code Quality & Security</span>
+                        </div>
+                        <svg class="bx--accordion__arrow" focusable="false" preserveAspectRatio="xMidYMid meet" 
+                             xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" 
+                             aria-hidden="true">
+                            <path d="m11 8-3 3-3-3"/>
+                        </svg>
+                    </button>
+                    <div class="bx--accordion__content" id="sonar-panel">
+                        {% if sonar_metrics %}
+                            <div class="bx--row">
+                                <div class="bx--col-lg-8">
+                                    <div class="carbon-chart-container">
+                                        <h4 class="carbon-chart-title">
+                                            <i class="bi bi-shield-check carbon-icon"></i>
+                                            Quality Overview
+                                        </h4>
+                                        <canvas id="sonar-quality-chart" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                                
+                                <div class="bx--col-lg-8">
+                                    <div class="carbon-chart-container">
+                                        <h4 class="carbon-chart-title">
+                                            <i class="bi bi-graph-up carbon-icon"></i>
+                                            Quality Trends
+                                        </h4>
+                                        <canvas id="sonar-trends-chart" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Quality Overview Cards -->
+                            <div class="bx--row" style="margin-top: 2rem;">
+                                <div class="bx--col-lg-4">
+                                    <div class="carbon-metric-tile carbon-metric-tile--warning">
+                                        <i class="bi bi-exclamation-triangle carbon-metric-icon"></i>
+                                        <div class="carbon-metric-value">0</div>
+                                        <div class="carbon-metric-label">Code Smells</div>
+                                    </div>
+                                </div>
+                                <div class="bx--col-lg-4">
+                                    <div class="carbon-metric-tile carbon-metric-tile--info">
+                                        <i class="bi bi-shield carbon-metric-icon"></i>
+                                        <div class="carbon-metric-value">0%</div>
+                                        <div class="carbon-metric-label">Coverage</div>
+                                    </div>
+                                </div>
+                                <div class="bx--col-lg-4">
+                                    <div class="carbon-metric-tile carbon-metric-tile--error">
+                                        <i class="bi bi-bug carbon-metric-icon"></i>
+                                        <div class="carbon-metric-value">0</div>
+                                        <div class="carbon-metric-label">Vulnerabilities</div>
+                                    </div>
+                                </div>
+                                <div class="bx--col-lg-4">
+                                    <div class="carbon-metric-tile carbon-metric-tile--primary">
+                                        <i class="bi bi-clock carbon-metric-icon"></i>
+                                        <div class="carbon-metric-value">0h</div>
+                                        <div class="carbon-metric-label">Technical Debt</div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div style="text-align: center; padding: 3rem; color: var(--cds-text-secondary);">
+                                <i class="bi bi-shield-check" style="font-size: 4rem; margin-bottom: 1rem; display: block;"></i>
+                                <h4 style="margin-bottom: 1rem;">No SonarCube Data Available</h4>
+                                <p>Configure your SonarCube integration in Team Settings to see analytics here.</p>
+                                <button class="bx--btn bx--btn--primary" data-action="configure-sonar">
+                                    Configure SonarCube
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<!-- Initialize Carbon Components and Functionality -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Carbon accordion components
+    if (typeof CarbonComponents !== 'undefined') {
+        CarbonComponents.Accordion.init();
+    }
+    
+    // Initialize existing chart functionality  
+    setTimeout(setupTablePagination, 100);
+    initializeSonarCharts();
+    
+    // Add Carbon-specific interactions
+    initializeCarbonInteractions();
+    
+    // Initialize accordion expand/collapse manually if Carbon JS fails
+    const accordionButtons = document.querySelectorAll('.bx--accordion__heading');
+    accordionButtons.forEach(function(button) {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const isExpanded = this.getAttribute('aria-expanded') === 'true';
+            const content = document.getElementById(this.getAttribute('aria-controls'));
+            
+            if (content) {
+                if (isExpanded) {
+                    this.setAttribute('aria-expanded', 'false');
+                    content.style.display = 'none';
+                } else {
+                    this.setAttribute('aria-expanded', 'true');
+                    content.style.display = 'block';
+                }
+            }
+        });
+    });
+    
+    // Setup event listeners for configuration buttons
+    document.querySelectorAll('[data-action="configure-github"]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            window.location.href = '{{ url_for("main.teams") }}';
+        });
+    });
+    
+    document.querySelectorAll('[data-action="configure-jira"]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            window.location.href = '{{ url_for("main.teams") }}';
+        });
+    });
+    
+    document.querySelectorAll('[data-action="configure-sonar"]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            window.location.href = '{{ url_for("main.teams") }}';
+        });
+    });
+    
+    // Setup refresh data button
+    document.querySelectorAll('[data-action="refresh-data"]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            window.location.reload();
+        });
+    });
+    
+    // Setup days filter change
+    const daysFilter = document.getElementById('daysFilter');
+    if (daysFilter) {
+        daysFilter.addEventListener('change', function() {
+            const currentUrl = new URL(window.location);
+            currentUrl.searchParams.set('days', this.value);
+            window.location.href = currentUrl.toString();
+        });
+    }
+});
+
+function initializeCarbonInteractions() {
+    // Add Carbon fade-in animation to metric tiles
+    const metricTiles = document.querySelectorAll('.carbon-metric-tile');
+    metricTiles.forEach(function(tile, index) {
+        setTimeout(function() {
+            tile.classList.add('carbon-fade-in');
+        }, index * 100);
+    });
+}
+
+// Keep existing chart initialization functions
+function initializeSonarCharts() {
+    console.log('SonarCube charts initialized for Carbon design');
+}
+
+function setupTablePagination() {
+    console.log('Table pagination setup for Carbon design');
+}
+
+function onDaysFilterChangeCar() {
+    // Get the selected days value
+    const selectedDays = document.getElementById('daysFilter').value;
+    console.log(`🔄 Days filter changed to: ${selectedDays} days (Carbon)`);
+    
+    // Show loading indicator
+    const daysFilter = document.getElementById('daysFilter');
+    daysFilter.style.backgroundColor = '#f4f4f4';
+    daysFilter.disabled = true;
+    
+    // Navigate to Carbon metrics page with updated filter
+    window.location.href = `/metrics/carbon?days=${selectedDays}`;
+}
+</script>
+
+{% endblock %} 

@@ -1,0 +1,35 @@
+<!-- Carbon-styled SonarCube Analytics Content -->
+<div class="carbon-chart-container">
+    <div class="bx--row">
+        <div class="bx--col-lg-8">
+            <h4 class="carbon-chart-title">
+                <i class="bi bi-shield-check carbon-icon"></i>
+                Code Quality Overview
+            </h4>
+            <div class="carbon-chart-container">
+                <canvas id="sonar-quality-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+        
+        <div class="bx--col-lg-8">
+            <h4 class="carbon-chart-title">
+                <i class="bi bi-graph-up carbon-icon"></i>
+                Quality Trends
+            </h4>
+            <div class="carbon-chart-container">
+                <canvas id="sonar-trends-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    {% if not sonar_metrics %}
+    <div style="text-align: center; padding: 3rem; color: var(--cds-text-secondary);">
+        <i class="bi bi-shield-check" style="font-size: 4rem; margin-bottom: 1rem; display: block;"></i>
+        <h4 style="margin-bottom: 1rem;">No SonarCube Data Available</h4>
+        <p>Configure your SonarCube integration in Team Settings to see analytics here.</p>
+        <button class="bx--btn bx--btn--primary" onclick="window.location.href='/teams'">
+            Configure SonarCube
+        </button>
+    </div>
+    {% endif %}
+</div> 

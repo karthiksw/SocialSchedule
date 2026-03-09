@@ -1,0 +1,35 @@
+<!-- Carbon-styled GitHub Analytics Content -->
+<div class="carbon-chart-container">
+    <div class="bx--row">
+        <div class="bx--col-lg-8">
+            <h4 class="carbon-chart-title">
+                <i class="bi bi-bar-chart carbon-icon"></i>
+                Commit Activity Overview
+            </h4>
+            <div class="carbon-chart-container">
+                <canvas id="github-commits-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+        
+        <div class="bx--col-lg-8">
+            <h4 class="carbon-chart-title">
+                <i class="bi bi-people carbon-icon"></i>
+                Contributor Activity
+            </h4>
+            <div class="carbon-chart-container">
+                <canvas id="github-contributors-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    {% if not github_metrics %}
+    <div style="text-align: center; padding: 3rem; color: var(--cds-text-secondary);">
+        <i class="bi bi-github" style="font-size: 4rem; margin-bottom: 1rem; display: block;"></i>
+        <h4 style="margin-bottom: 1rem;">No GitHub Data Available</h4>
+        <p>Configure your GitHub integration in Team Settings to see analytics here.</p>
+        <button class="bx--btn bx--btn--primary" onclick="window.location.href='{{ url_for('main.teams') }}'">
+            Configure GitHub
+        </button>
+    </div>
+    {% endif %}
+</div> 

@@ -1,0 +1,17 @@
+.custom-grid .cds--row {
+  flex-wrap: nowrap !important;
+}
+
+.custom-grid .cds--col {
+  flex: 1 1 33.333% !important;
+  min-width: 0 !important;
+}
+
+/* Additional debugging styles */
+.custom-grid {
+  border: 2px solid red; /* Temporary - to see the grid container */
+}
+
+.custom-grid .cds--col {
+  border: 1px solid blue; /* Temporary - to see individual columns */
+}

@@ -1,0 +1,35 @@
+<!-- Carbon-styled Jira Analytics Content -->
+<div class="carbon-chart-container">
+    <div class="bx--row">
+        <div class="bx--col-lg-8">
+            <h4 class="carbon-chart-title">
+                <i class="bi bi-clipboard-data carbon-icon"></i>
+                Sprint Progress
+            </h4>
+            <div class="carbon-chart-container">
+                <canvas id="jira-sprint-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+        
+        <div class="bx--col-lg-8">
+            <h4 class="carbon-chart-title">
+                <i class="bi bi-trophy carbon-icon"></i>
+                Issue Resolution
+            </h4>
+            <div class="carbon-chart-container">
+                <canvas id="jira-issues-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    {% if not jira_metrics %}
+    <div style="text-align: center; padding: 3rem; color: var(--cds-text-secondary);">
+        <i class="bi bi-kanban" style="font-size: 4rem; margin-bottom: 1rem; display: block;"></i>
+        <h4 style="margin-bottom: 1rem;">No Jira Data Available</h4>
+        <p>Configure your Jira integration in Team Settings to see analytics here.</p>
+        <button class="bx--btn bx--btn--primary" onclick="window.location.href='/teams'">
+            Configure Jira
+        </button>
+    </div>
+    {% endif %}
+</div> 

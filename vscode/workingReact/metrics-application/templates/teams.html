@@ -1,0 +1,605 @@
+{% extends "base.html" %}
+
+{% block title %}Teams - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-gear"></i> Team Configuration</h1>
+            <a href="{{ url_for('main.new_team') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Create New Team
+            </a>
+        </div>
+        
+        <!-- Configuration Navigation Tabs -->
+        {% if session.selected_team_id %}
+        <ul class="nav nav-tabs mb-4" id="configTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tools-tab" data-bs-toggle="tab" data-bs-target="#tools" type="button" role="tab">
+                    <i class="bi bi-wrench"></i> Tool Configuration
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="members-tab" data-bs-toggle="tab" data-bs-target="#members" type="button" role="tab">
+                    <i class="bi bi-people"></i> Team Members
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="repos-tab" data-bs-toggle="tab" data-bs-target="#repos" type="button" role="tab">
+                    <i class="bi bi-folder"></i> Repositories
+                </button>
+            </li>
+        </ul>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tab Content -->
+{% if session.selected_team_id %}
+<div class="tab-content" id="configTabContent">
+    <!-- Tool Configuration Tab -->
+    <div class="tab-pane fade show active" id="tools" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-wrench"></i> Tool Configuration</h5>
+                        <small class="text-muted">Configure GitHub, Jira, and SonarCube connections for data collection</small>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('main.save_configurations') }}">
+                            <div class="row">
+                                <!-- GitHub Configuration -->
+                                <div class="col-md-4">
+                                    <div class="card border-primary h-100">
+                                        <div class="card-header bg-primary text-white">
+                                            <h6 class="mb-0"><i class="bi bi-github"></i> GitHub</h6>
+                                        </div>
+                                        <div class="card-body d-flex flex-column">
+                                            <div class="mb-3">
+                                                <label class="form-label">GitHub URL <span class="text-danger">*</span></label>
+                                                <input type="url" class="form-control" name="github_url" 
+                                                       value="{{ configs.github.url if configs.github else '' }}"
+                                                       placeholder="https://github.ibm.com/YOUR_ORGANIZATION">
+                                                <div class="form-text">
+                                                    <strong>Required:</strong> Complete URL with organization<br>
+                                                    <strong>Examples:</strong><br>
+                                                    • Enterprise: <code>https://github.ibm.com/YOUR_ORG</code><br>
+                                                    • Public: <code>https://github.com/YOUR_ORG</code>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Access Token <span class="text-danger">*</span></label>
+                                                <input type="password" class="form-control" name="github_token" 
+                                                       value="{{ configs.github.api_token if configs.github else '' }}"
+                                                       placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                                                <div class="form-text">
+                                                    <strong>How to generate:</strong><br>
+                                                    1. Go to GitHub Settings > Developer settings<br>
+                                                    2. Select "Personal access tokens"<br>
+                                                    3. Generate token with repo permissions
+                                                </div>
+                                            </div>
+                                            <div id="github-status" class="connection-status mt-auto"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Jira Configuration -->
+                                <div class="col-md-4">
+                                    <div class="card border-success h-100">
+                                        <div class="card-header bg-success text-white">
+                                            <h6 class="mb-0"><i class="bi bi-kanban"></i> Jira</h6>
+                                        </div>
+                                        <div class="card-body d-flex flex-column">
+                                            <div class="mb-3">
+                                                <label class="form-label">Jira URL</label>
+                                                <input type="url" class="form-control" name="jira_url" 
+                                                       value="{{ configs.jira.url if configs.jira else '' }}"
+                                                       placeholder="https://your-company.atlassian.net">
+                                                <div class="form-text">
+                                                    <strong>Format:</strong> Complete Jira instance URL<br>
+                                                    <strong>Examples:</strong><br>
+                                                    • Cloud: <code>https://company.atlassian.net</code><br>
+                                                    • Server: <code>https://jira.company.com</code>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Username</label>
+                                                <input type="text" class="form-control" name="jira_username" 
+                                                       value="{{ configs.jira.username if configs.jira else '' }}"
+                                                       placeholder="Your Jira username or email">
+                                                <small class="text-muted">Enter your Jira username or email address</small>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">API Token</label>
+                                                <input type="password" class="form-control" name="jira_token" 
+                                                       value="{{ configs.jira.api_token if configs.jira else '' }}"
+                                                       placeholder="ATxxxxxxxxxxxxxxxxxxxxxx">
+                                                <div class="form-text">
+                                                    <strong>How to generate:</strong><br>
+                                                    1. Go to Atlassian Account Settings<br>
+                                                    2. Select "Security" > "API tokens"<br>
+                                                    3. Create and label new token
+                                                </div>
+                                            </div>
+                                            <div id="jira-status" class="connection-status mt-auto"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- SonarCube Configuration -->
+                                <div class="col-md-4">
+                                    <div class="card border-warning h-100">
+                                        <div class="card-header bg-warning text-dark">
+                                            <h6 class="mb-0"><i class="bi bi-shield-check"></i> SonarCube</h6>
+                                        </div>
+                                        <div class="card-body d-flex flex-column">
+                                            <div class="mb-3">
+                                                <label class="form-label">SonarCube URL</label>
+                                                <input type="url" class="form-control" name="sonar_url" 
+                                                       value="{{ configs.sonar.url if configs.sonar else '' }}"
+                                                       placeholder="https://sonar.your-company.com">
+                                                <div class="form-text">
+                                                    <strong>Format:</strong> Complete SonarQube server URL<br>
+                                                    <strong>Examples:</strong><br>
+                                                    • Cloud: <code>https://sonarcloud.io</code><br>
+                                                    • Server: <code>https://sonar.company.com</code>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Project Key</label>
+                                                <input type="text" class="form-control" name="sonar_project_key" 
+                                                       value="{{ configs.sonar.project_key if configs.sonar else '' }}"
+                                                       placeholder="your-project-key">
+                                                <small class="text-muted">The unique identifier for your SonarQube project</small>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">User Token</label>
+                                                <input type="password" class="form-control" name="sonar_token" 
+                                                       value="{{ configs.sonar.api_token if configs.sonar else '' }}"
+                                                       placeholder="squ_xxxxxxxxxxxxxxxxxxxxxxxx">
+                                                <div class="form-text">
+                                                    <strong>How to generate:</strong><br>
+                                                    1. Go to SonarQube User Account<br>
+                                                    2. Select "Security" > "Tokens"<br>
+                                                    3. Generate new user token
+                                                </div>
+                                            </div>
+                                            <div id="sonar-status" class="connection-status mt-auto"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary" id="saveConfigBtn">
+                                        <i class="bi bi-check-circle"></i> Save Tool Configurations
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary ms-2" onclick="testConnections()">
+                                        <i class="bi bi-wifi"></i> Test Connections
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Team Members Tab -->
+    <div class="tab-pane fade" id="members" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-people"></i> Team Members</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('main.team_members', team_id=session.selected_team_id) }}" class="btn btn-primary">
+                            <i class="bi bi-gear"></i> Manage Team Members
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Repositories Tab -->
+    <div class="tab-pane fade" id="repos" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-folder"></i> Repository Management</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('main.repositories') }}" class="btn btn-primary">
+                            <i class="bi bi-gear"></i> Manage Repositories
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if not teams %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-people display-1 text-muted"></i>
+                <h3 class="mt-3">No Teams Found</h3>
+                <p class="text-muted">Create your first team to start tracking performance insights.</p>
+                <a href="{{ url_for('main.new_team') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Create First Team
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif not session.selected_team_id %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-list"></i> All Teams</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Team Name</th>
+                                <th>Created</th>
+                                <th>Last Updated</th>
+                                <th>Members</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for team in teams %}
+                            <tr>
+                                <td>
+                                    <strong>{{ team.name }}</strong>
+                                    {% if session.selected_team_id == team.id %}
+                                    <span class="badge bg-success ms-2">Selected</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ team.created_at|safe_strftime('%b %d, %Y') }}</td>
+                                <td>{{ team.updated_at|safe_strftime('%b %d, %Y') }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ team.members|length }} members</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {% if session.selected_team_id != team.id %}
+                                        <a href="{{ url_for('main.select_team', team_id=team.id) }}" 
+                                           class="btn btn-outline-primary" title="Select Team">
+                                            <i class="bi bi-check-circle"></i>
+                                        </a>
+                                        {% endif %}
+                                        
+                                        <a href="{{ url_for('main.team_members', team_id=team.id) }}" 
+                                           class="btn btn-outline-secondary" title="Manage Members">
+                                            <i class="bi bi-people"></i>
+                                        </a>
+                                        
+                                        <a href="{{ url_for('main.edit_team', team_id=team.id) }}" 
+                                           class="btn btn-outline-info" title="Edit Team">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        
+                                        <button type="button" class="btn btn-outline-danger" 
+                                                title="Delete Team"
+                                                onclick="confirmDelete('{{ team.name }}', {{ team.id }})">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team Details Cards -->
+<div class="row mt-4">
+    {% for team in teams %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">{{ team.name }}</h6>
+                {% if session.selected_team_id == team.id %}
+                <span class="badge bg-success">Active</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h4 class="text-primary">{{ team.members|length }}</h4>
+                            <small class="text-muted">Members</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">{{ team.repositories|length }}</h4>
+                        <small class="text-muted">Repositories</small>
+                    </div>
+                </div>
+                
+                {% if team.members %}
+                <div class="mt-3">
+                    <h6 class="text-muted mb-2">Technologies:</h6>
+                    {% set technologies = team.members|map(attribute='technology')|unique|list %}
+                    {% for tech in technologies %}
+                    <span class="badge bg-info me-1">{{ tech }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <div class="d-grid">
+                    {% if session.selected_team_id != team.id %}
+                    <a href="{{ url_for('main.select_team', team_id=team.id) }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-check-circle"></i> Select Team
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('main.index') }}" class="btn btn-success btn-sm">
+                        <i class="bi bi-speedometer2"></i> Go to Dashboard
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endif %}
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the team "<span id="teamName"></span>"?</p>
+                <p class="text-warning">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    This action cannot be undone and will remove all associated data.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Delete Team
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(teamName, teamId) {
+    document.getElementById('teamName').textContent = teamName;
+    document.getElementById('deleteForm').action = `/teams/${teamId}/delete`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+
+function validateGitHubURL() {
+    const githubUrlInput = document.querySelector('input[name="github_url"]');
+    const githubUrl = githubUrlInput ? githubUrlInput.value.trim() : '';
+    
+    if (!githubUrl) {
+        return true; // Allow empty URL (optional configuration)
+    }
+    
+    // Check for proper URL format with organization
+    const urlPattern = /^https:\/\/([^\/]+)\/([^\/]+)\/?$/;
+    const match = githubUrl.match(urlPattern);
+    
+    if (!match) {
+        alert('Invalid GitHub URL format!\n\nPlease provide complete URL with organization:\n• Enterprise: https://github.ibm.com/YOUR_ORG\n• Public: https://github.com/YOUR_ORG');
+        githubUrlInput.focus();
+        return false;
+    }
+    
+    const domain = match[1];
+    const org = match[2];
+    
+    // Validate that organization is not empty
+    if (!org || org.length === 0) {
+        alert('GitHub URL must include organization name!\n\nExample: https://github.ibm.com/YOUR_ORGANIZATION');
+        githubUrlInput.focus();
+        return false;
+    }
+    
+    return true;
+}
+
+// Add form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const configForm = document.querySelector('form[action*="save_configurations"]');
+    if (configForm) {
+        configForm.addEventListener('submit', function(e) {
+            if (!validateGitHubURL()) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    }
+});
+
+function testConnections() {
+    console.log('🔍 testConnections function called');
+    
+    try {
+        // Get the button first
+        const btn = document.querySelector('button[onclick="testConnections()"]');
+        if (!btn) {
+            console.error('❌ Test button not found');
+            alert('Error: Test button not found');
+            return;
+        }
+        
+        // Show loading state immediately
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Testing...';
+        btn.disabled = true;
+        
+        // Get form inputs directly
+        const githubUrl = document.querySelector('input[name="github_url"]')?.value || '';
+        const githubToken = document.querySelector('input[name="github_token"]')?.value || '';
+        const jiraUrl = document.querySelector('input[name="jira_url"]')?.value || '';
+        const jiraToken = document.querySelector('input[name="jira_token"]')?.value || '';
+        const sonarUrl = document.querySelector('input[name="sonar_url"]')?.value || '';
+        const sonarToken = document.querySelector('input[name="sonar_token"]')?.value || '';
+        
+        console.log('🔍 Form values extracted:');
+        console.log(`   GitHub URL: ${githubUrl}`);
+        console.log(`   GitHub Token: ${githubToken ? 'present' : 'missing'}`);
+        console.log(`   Jira URL: ${jiraUrl}`);
+        console.log(`   Jira Token: ${jiraToken ? 'present' : 'missing'}`);
+        console.log(`   Sonar URL: ${sonarUrl}`);
+        console.log(`   Sonar Token: ${sonarToken ? 'present' : 'missing'}`);
+        
+        // Prepare form data manually
+        const formData = new FormData();
+        formData.append('github_url', githubUrl);
+        formData.append('github_token', githubToken);
+        formData.append('jira_url', jiraUrl);
+        formData.append('jira_token', jiraToken);
+        formData.append('sonar_url', sonarUrl);
+        formData.append('sonar_token', sonarToken);
+        
+        // Clear status areas
+        const githubStatus = document.getElementById('github-status');
+        const jiraStatus = document.getElementById('jira-status');
+        const sonarStatus = document.getElementById('sonar-status');
+        
+        if (githubStatus) githubStatus.innerHTML = '';
+        if (jiraStatus) jiraStatus.innerHTML = '';
+        if (sonarStatus) sonarStatus.innerHTML = '';
+        
+        // Make the request
+        console.log('🔍 Making fetch request to /test-connections');
+        fetch('/test-connections', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            console.log('🔍 Response received:', response.status, response.statusText);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('🔍 Response data:', data);
+            
+            // Update status for each tool
+            if (data.github && githubStatus) {
+                console.log('🔍 Updating GitHub status');
+                updateToolStatus('github', data.github);
+            }
+            if (data.jira && jiraStatus) {
+                console.log('🔍 Updating Jira status');
+                updateToolStatus('jira', data.jira);
+            }
+            if (data.sonar && sonarStatus) {
+                console.log('🔍 Updating SonarCube status');
+                updateToolStatus('sonar', data.sonar);
+            }
+            
+            // Check if any tools were tested
+            const testedCount = Object.keys(data).length;
+            if (testedCount === 0) {
+                console.log('⚠️ No tools were tested');
+                alert('No tool configurations found to test. Please enter URL and token for at least one tool.');
+            } else {
+                console.log(`✅ Connection tests completed for ${testedCount} tools`);
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error testing connections:', error);
+            alert(`Error testing connections: ${error.message}. Please check the console for details.`);
+        })
+        .finally(() => {
+            console.log('🔍 Restoring button state');
+            // Restore button
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+        
+    } catch (error) {
+        console.error('❌ JavaScript error in testConnections:', error);
+        alert(`JavaScript error: ${error.message}. Please check the console for details.`);
+        
+        // Try to restore button if possible
+        const btn = document.querySelector('button[onclick="testConnections()"]');
+        if (btn) {
+            btn.innerHTML = '<i class="bi bi-wifi"></i> Test Connections';
+            btn.disabled = false;
+        }
+    }
+}
+
+function updateToolStatus(tool, result) {
+    const statusDiv = document.getElementById(tool + '-status');
+    
+    if (result.status === 'success') {
+        statusDiv.innerHTML = `
+            <div class="alert alert-success alert-sm mt-2 mb-0" role="alert">
+                <small><strong>${result.message}</strong></small>
+            </div>
+        `;
+    } else {
+        statusDiv.innerHTML = `
+            <div class="alert alert-danger alert-sm mt-2 mb-0" role="alert">
+                <small><strong>${result.message}</strong><br>
+                <span class="text-muted">${result.details}</span></small>
+            </div>
+        `;
+    }
+}
+</script>
+
+<style>
+.connection-status {
+    min-height: 20px;
+}
+
+.alert-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    border-radius: 0.2rem;
+}
+
+.connection-status .alert {
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}

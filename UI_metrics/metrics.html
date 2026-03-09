@@ -1,0 +1,1732 @@
+{% extends "base.html" %}
+
+{% block title %}Metrics Dashboard - Performance Insights{% endblock %}
+
+{% block content %}
+<!-- Dashboard View Selection -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1><i class="bi bi-graph-up"></i> Metrics Dashboard</h1>
+            <div class="btn-group" role="group">
+                <input type="radio" class="btn-check" name="dashboardView" id="teamSnapshot" autocomplete="off" checked>
+                <label class="btn btn-outline-primary" for="teamSnapshot">
+                    <i class="bi bi-people"></i> Team
+                </label>
+
+                <input type="radio" class="btn-check" name="dashboardView" id="individualSnapshot" autocomplete="off">
+                <label class="btn btn-outline-primary" for="individualSnapshot">
+                    <i class="bi bi-person"></i> Individual
+                </label>
+
+                <input type="radio" class="btn-check" name="dashboardView" id="releaseSnapshot" autocomplete="off">
+                <label class="btn btn-outline-primary" for="releaseSnapshot">
+                    <i class="bi bi-box"></i> Release
+                </label>
+
+                <input type="radio" class="btn-check" name="dashboardView" id="sprintSnapshot" autocomplete="off">
+                <label class="btn btn-outline-primary" for="sprintSnapshot">
+                    <i class="bi bi-lightning"></i> Sprint
+                </label>
+
+                <input type="radio" class="btn-check" name="dashboardView" id="repositoryView" autocomplete="off">
+                <label class="btn btn-outline-primary" for="repositoryView">
+                    <i class="bi bi-folder"></i> Repository
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Repository and Time Period Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <!-- Repository Filter -->
+                    <div class="d-flex align-items-center flex-grow-1 me-3">
+                        <h5 class="card-title mb-0 me-3">
+                            <i class="bi bi-folder"></i> Repository Filter
+                        </h5>
+                        <div class="flex-grow-1">
+                            <select class="form-select" id="repositoryFilter" multiple data-placeholder="Select repositories...">
+                                {% for repo in repositories %}
+                                <option value="{{ repo.id }}" {% if repo.selected %}selected{% endif %}>
+                                    {{ repo.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="ms-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="selectAllRepositories()">
+                                <i class="bi bi-check-all"></i> All
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearRepositorySelection()">
+                                <i class="bi bi-x-lg"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Time Period Filter -->
+                    <div class="d-flex align-items-center">
+                        <h5 class="card-title mb-0 me-3">
+                            <i class="bi bi-calendar3"></i> Time Period
+                        </h5>
+                        <div class="d-flex align-items-center">
+                            <label for="daysFilter" class="me-2">Show last:</label>
+                            <select class="form-select" id="daysFilter" onchange="onDaysFilterChange()">
+                                <option value="7" {% if days_filter == 7 %}selected{% endif %}>7 days</option>
+                                <option value="14" {% if days_filter == 14 %}selected{% endif %}>14 days</option>
+                                <option value="30" {% if days_filter == 30 %}selected{% endif %}>30 days</option>
+                                <option value="60" {% if days_filter == 60 %}selected{% endif %}>60 days</option>
+                                <option value="180" {% if days_filter == 180 %}selected{% endif %}>180 days</option>
+                                <option value="360" {% if days_filter == 360 %}selected{% endif %}>360 days</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div id="selectedRepositories" class="d-flex flex-wrap gap-2 mt-3">
+                    <!-- Selected repository tags will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team Selection Alert for users without a team -->
+{% if not session.selected_team_id %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            <strong>Select a Team:</strong> Please select a team from the dropdown in the top-right corner to view metrics and insights.
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Dashboard Content Based on Selected View -->
+<div class="dashboard-content">
+    <!-- Metrics Accordion Panel System -->
+    <div class="accordion" id="metricsAccordion">
+        
+        <!-- GitHub Metrics Panel -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="githubHeading">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#githubCollapse" aria-expanded="true" aria-controls="githubCollapse">
+                    <i class="bi bi-github me-2"></i>
+                    <strong>GitHub Metrics</strong>
+                    <span class="badge bg-primary ms-2">Code Quality & Collaboration</span>
+                </button>
+            </h2>
+            <div id="githubCollapse" class="accordion-collapse collapse show" aria-labelledby="githubHeading" data-bs-parent="#metricsAccordion">
+                <div class="accordion-body">
+                    <!-- Include the main dashboard content for GitHub metrics -->
+                    {% include 'main_dashboard_content.html' %}
+                    
+                    <!-- Repository Metrics Section -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h5><i class="bi bi-folder"></i> Repository Metrics</h5>
+                                        <small class="text-muted">Repository-wise breakdown of all metrics</small>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    {% if github_metrics %}
+                                    <!-- Repository Summary Table -->
+                                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                                        <table class="table table-hover github-content-table table-fixed">
+                                            <thead>
+                                                <tr>
+                                                    <th>Repository</th>
+                                                    <th>Lines of Code by Language</th>
+                                                    <th>Active Contributors</th>
+                                                    <th>Commits & Committers</th>
+                                                    <th>Pull Requests</th>
+                                                    <th>Last Updated</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% set repositories = {} %}
+                                                {% for metric in github_metrics %}
+                                                    {% set repo_name = metric.metric_name.split('_')[0] %}
+                                                    {% if repo_name not in repositories %}
+                                                        {% set _ = repositories.update({repo_name: {}}) %}
+                                                    {% endif %}
+                                                    {% set _ = repositories[repo_name].update({metric.metric_type: metric}) %}
+                                                {% endfor %}
+                                                
+                                                {% for repo_name, metrics in repositories.items() %}
+                                                <tr>
+                                                    <td>
+                                                        <span class="badge bg-primary fs-6">{{ repo_name }}</span>
+                                                    </td>
+                                                    
+                                                    <!-- Lines of Code by Language -->
+                                                    <td>
+                                                        {% if 'languages' in metrics %}
+                                                            {% set lang_data = metrics['languages'].value|from_json %}
+                                                            {% if lang_data and lang_data|length > 0 %}
+                                                                {% for lang, lines in lang_data.items() %}
+                                                                    <div class="mb-1">
+                                                                        <strong>{{ lang }}:</strong> 
+                                                                        <span class="badge bg-info">
+                                                                            {% if lines is number %}
+                                                                                {% if lines is number %}{{ "{:,}".format(lines) }}{% elif lines is string and lines.isdigit() %}{{ "{:,}".format(lines|int) }}{% else %}{{ lines }}{% endif %} lines
+                                                                            {% else %}
+                                                                                {{ lines }} lines
+                                                                            {% endif %}
+                                                                        </span>
+                                                                    </div>
+                                                                {% endfor %}
+                                                            {% else %}
+                                                                <span class="text-muted">No language data available</span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="text-muted">No data</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    
+                                                    <!-- Active Contributors -->
+                                                    <td>
+                                                        {% if 'contributors' in metrics %}
+                                                            {% set contrib_data = metrics['contributors'].value|from_json %}
+                                                            <div><strong>{{ contrib_data.total_contributors }} contributors</strong></div>
+                                                            <div class="mt-2" style="max-height: 120px; overflow-y: auto;">
+                                                                <div class="d-flex flex-wrap gap-1">
+                                                                    {% for contributor in contrib_data.contributors %}
+                                                                        <span class="badge bg-secondary contributor-badge" style="font-size: 0.7rem;">
+                                                                            {{ contributor.split('@')[0] if '@' in contributor else contributor }}
+                                                                        </span>
+                                                                    {% endfor %}
+                                                                </div>
+                                                            </div>
+                                                        {% else %}
+                                                            <span class="text-muted">No data</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    
+                                                    <!-- Commits & Committers -->
+                                                    <td>
+                                                        {% if 'commits' in metrics %}
+                                                            {% set commit_data = metrics['commits'].value|from_json %}
+                                                            <div><strong>{{ commit_data.total_commits }} commits</strong></div>
+                                                            {% if commit_data.developer_commits %}
+                                                                <div class="mt-1">
+                                                                    {% for dev, count in commit_data.developer_commits.items() %}
+                                                                        <small class="d-block">
+                                                                            <strong>{{ dev }}:</strong> {{ count }} commits
+                                                                        </small>
+                                                                    {% endfor %}
+                                                                </div>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="text-muted">No data</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    
+                                                    <!-- Pull Requests -->
+                                                    <td>
+                                                        {% if 'pull_requests' in metrics %}
+                                                            {% set pr_data = metrics['pull_requests'].value|from_json %}
+                                                            <div><strong>{{ pr_data.total_prs }} PRs</strong></div>
+                                                            <div>
+                                                                <span class="text-success">{{ pr_data.approved_prs }} approved</span> |
+                                                                <span class="text-danger">{{ pr_data.rejected_prs }} rejected</span>
+                                                            </div>
+                                                            {% if pr_data.pr_details %}
+                                                                <div class="mt-1">
+                                                                    {% for pr in pr_data.pr_details[:2] %}
+                                                                        <small class="d-block">
+                                                                            <strong>{{ pr.title|truncate(30) }}:</strong> {{ pr.state }}
+                                                                        </small>
+                                                                    {% endfor %}
+                                                                </div>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="text-muted">No data</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    
+                                                    <!-- Last Updated -->
+                                                    <td class="text-muted">Recent</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                        <div class="text-center py-4">
+                                            <i class="bi bi-folder-x display-1 text-muted"></i>
+                                            <h6 class="mt-2">No repository metrics available</h6>
+                                            <p class="text-muted">Configure GitHub settings and scan repositories to collect metrics.</p>
+                                            <a href="{{ url_for('main.teams') }}" class="btn btn-outline-primary">
+                                                <i class="bi bi-gear"></i> Configure GitHub
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Jira Metrics Panel -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="jiraHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#jiraCollapse" aria-expanded="false" aria-controls="jiraCollapse">
+                    <i class="bi bi-kanban me-2"></i>
+                    <strong>Jira Metrics</strong>
+                    <span class="badge bg-warning ms-2">Project Management & Agile</span>
+                </button>
+            </h2>
+            <div id="jiraCollapse" class="accordion-collapse collapse" aria-labelledby="jiraHeading" data-bs-parent="#metricsAccordion">
+                <div class="accordion-body">
+                    {% if jira_metrics %}
+                    <!-- Jira Integration Section -->
+                    <!-- Additional Jira Metrics Details -->
+                    <div class="row">
+                        <!-- Story Points per Release per Developer -->
+                        <div class="col-12 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <h6 class="card-title mb-0">Story Points per Release</h6>
+                                        <div class="d-flex align-items-center">
+                                            <label for="releaseFilter" class="me-2">Filter by Release:</label>
+                                            <select class="form-select form-select-sm" id="releaseFilter" style="width: auto;">
+                                                <option value="all">All Releases</option>
+                                                {% for metric in jira_metrics %}
+                                                    {% if metric.metric_type == 'story_points_completed' %}
+                                                        {% set data = metric.value|from_json %}
+                                                        {% set releases = [] %}
+                                                        {% for dev_data in data.values() %}
+                                                            {% for release in dev_data.by_release.keys() %}
+                                                                {% if release not in releases %}
+                                                                    {% set _ = releases.append(release) %}
+                                                                {% endif %}
+                                                            {% endfor %}
+                                                        {% endfor %}
+                                                        {% for release in releases|sort %}
+                                                            <option value="{{ release }}">{{ release }}</option>
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        {% for metric in jira_metrics %}
+                                            {% if metric.metric_type == 'story_points_completed' %}
+                                                {% set data = metric.value|from_json %}
+                                                {% set releases = [] %}
+                                                {% set all_devs = [] %}
+                                                
+                                                <!-- Collect all releases and developers -->
+                                                {% for dev_data in data.values() %}
+                                                    {% for release in dev_data.by_release.keys() %}
+                                                        {% if release not in releases %}
+                                                            {% set _ = releases.append(release) %}
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                {% endfor %}
+                                                {% for dev in data.keys() %}
+                                                    {% if dev not in all_devs %}
+                                                        {% set _ = all_devs.append(dev) %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                
+                                                <!-- Display releases and their details -->
+                                                {% for release in releases|sort %}
+                                                    <div class="release-section mb-4" data-release="{{ release }}">
+                                                        <h5 class="text-primary mb-3">
+                                                            <i class="bi bi-flag"></i> {{ release }}
+                                                            {% set total_points = namespace(value=0) %}
+                                                            {% for dev, dev_data in data.items() %}
+                                                                {% set total_points.value = total_points.value + dev_data.by_release.get(release, 0) %}
+                                                            {% endfor %}
+                                                            <span class="badge bg-info ms-2">{{ total_points.value }} Total Points</span>
+                                                        </h5>
+                                                        <table class="table table-sm table-hover">
+                                                            <thead class="table-light">
+                                                                <tr>
+                                                                    <th>Developer</th>
+                                                                    <th>Story Points</th>
+                                                                    <th>% of Release</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for dev in all_devs|sort %}
+                                                                    {% set points = data[dev].by_release.get(release, 0) %}
+                                                                    {% if points > 0 %}
+                                                                        <tr>
+                                                                            <td>{{ dev }}</td>
+                                                                            <td>{{ points }}</td>
+                                                                            <td>
+                                                                                {% if total_points.value > 0 %}
+                                                                                    {{ "%.1f"|format((points / total_points.value) * 100) }}%
+                                                                                {% else %}
+                                                                                    0%
+                                                                                {% endif %}
+                                                                            </td>
+                                                                        </tr>
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Metrics Summary Cards -->
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Sprint Completion Rate</h6>
+                                    {% set completion_rate = namespace(value=0) %}
+                                    {% for metric in jira_metrics %}
+                                        {% if metric.metric_type == 'sprint_completion_rate' %}
+                                            {% set data = metric.value|from_json %}
+                                            {% set completion_rate.value = data.average_rate|round(1) %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <h3 class="mb-0">{{ completion_rate.value }}%</h3>
+                                    <small class="text-muted">Issues completed vs committed</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-2 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Average Cycle Time</h6>
+                                    {% set cycle_time = namespace(value=0) %}
+                                    {% for metric in jira_metrics %}
+                                        {% if metric.metric_type == 'cycle_time' %}
+                                            {% set data = metric.value|from_json %}
+                                            {% set cycle_time.value = data.average_cycle_times.story|round(1) %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <h3 class="mb-0">{{ cycle_time.value }} days</h3>
+                                    <small class="text-muted">From creation to Done</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-2 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Sprint Velocity</h6>
+                                    {% set velocity = namespace(value=0) %}
+                                    {% for metric in jira_metrics %}
+                                        {% if metric.metric_type == 'velocity' %}
+                                            {% set data = metric.value|from_json %}
+                                            {% set velocity.value = data.average_velocity|round(1) %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <h3 class="mb-0">{{ velocity.value }} pts</h3>
+                                    <small class="text-muted">Story points per sprint</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-2 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Issues by Type</h6>
+                                    {% for metric in jira_metrics %}
+                                        {% if metric.metric_type == 'issues_by_type' %}
+                                            {% set data = metric.value|from_json %}
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Stories:</span>
+                                                <strong>{{ data.by_type.Story|default(0) }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Bugs:</span>
+                                                <strong>{{ data.by_type.Bug|default(0) }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Pre-existing Bugs:</span>
+                                                <strong>{{ data.by_type['Pre-existing Bugs']|default(0) }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Tech Debts:</span>
+                                                <strong>{{ data.by_type['Tech Debts']|default(0) }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span>Improvements:</span>
+                                                <strong>{{ data.by_type.Improvement|default(0) }}</strong>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Bug Classification</h6>
+                                    {% for metric in jira_metrics %}
+                                        {% if metric.metric_type == 'bug_classification' %}
+                                            {% set data = metric.value|from_json %}
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Internal Bugs:</span>
+                                                <strong>{{ data.internal_bugs|default(0) }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>User Reported Bugs:</span>
+                                                <strong>{{ data.user_reported_bugs|default(0) }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Total Bugs:</span>
+                                                <strong>{{ data.total_bugs|default(0) }}</strong>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Detailed Charts Row -->
+                    <div class="row">
+                        <div class="col-lg-4 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Sprint Burndown</h6>
+                                    <div style="height: 300px;">
+                                        <canvas id="burndownChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Issue Cycle Time Breakdown</h6>
+                                    <div style="height: 300px;">
+                                        <canvas id="cycleTimeChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Open vs Closed Issues Trend</h6>
+                                    <div style="height: 300px;">
+                                        <canvas id="openclosedchart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-kanban display-1 text-muted"></i>
+                        <h6 class="mt-2">No Jira metrics available</h6>
+                        <p class="text-muted">Configure Jira settings to collect issue and project metrics.</p>
+                        <a href="{{ url_for('main.teams') }}#tools-tab" class="btn btn-outline-primary">
+                            <i class="bi bi-gear"></i> Configure Jira
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- SonarCube Metrics Panel -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="sonarHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sonarCollapse" aria-expanded="false" aria-controls="sonarCollapse">
+                    <i class="bi bi-shield-check me-2"></i>
+                    <strong>SonarCube Metrics</strong>
+                    <span class="badge bg-success ms-2">Code Quality & Security</span>
+                </button>
+            </h2>
+            <div id="sonarCollapse" class="accordion-collapse collapse" aria-labelledby="sonarHeading" data-bs-parent="#metricsAccordion">
+                <div class="accordion-body">
+                    {% if sonar_metrics %}
+                    <!-- SonarCube Quality Overview -->
+                    <div class="row mb-4">
+                        <div class="col-lg-3">
+                            <div class="card h-100">
+                                <div class="card-header bg-gradient-success text-white">
+                                    <h5 class="mb-0"><i class="bi bi-bug"></i> Code Smells</h5>
+                                    <small>Maintainability issues</small>
+                                </div>
+                                <div class="card-body text-center">
+                                    {% for metric in sonar_metrics %}
+                                        {% if metric.metric_type == 'summary' and 'code_smells' in metric.metric_name  %}
+                                            {% set data = metric.value|from_json %}
+                                            <div class="display-4 text-primary fw-bold">{{ data.value or 0 }}</div>
+                                            <div class="text-muted">Total Issues</div>
+                                            {% if data.value <= 50 %}
+                                                <div class="badge bg-success mt-2">Good</div>
+                                            {% elif data.value <= 100 %}
+                                                <div class="badge bg-warning mt-2">Moderate</div>
+                                            {% else %}
+                                                <div class="badge bg-danger mt-2">High</div>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3">
+                            <div class="card h-100">
+                                <div class="card-header bg-gradient-info text-white">
+                                    <h5 class="mb-0"><i class="bi bi-umbrella"></i> Code Coverage</h5>
+                                    <small>Test coverage percentage</small>
+                                </div>
+                                <div class="card-body text-center">
+                                    {% for metric in sonar_metrics %}
+                                        {% if metric.metric_type == 'summary' and 'coverage' in metric.metric_name %}
+                                            {% set data = metric.value|from_json %}
+                                            <div class="display-4 text-success fw-bold">{{ data.value|round(1) or 0 }}%</div>
+                                            <div class="text-muted">Coverage</div>
+                                            <div class="progress mt-2" style="height: 10px;">
+                                                <div class="progress-bar bg-success" style="width: {{ data.value or 0 }}%"></div>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3">
+                            <div class="card h-100">
+                                <div class="card-header bg-gradient-danger text-white">
+                                    <h5 class="mb-0"><i class="bi bi-shield-exclamation"></i> Vulnerabilities</h5>
+                                    <small>Security issues</small>
+                                </div>
+                                <div class="card-body text-center">
+                                    {% for metric in sonar_metrics %}
+                                        {% if metric.metric_type == 'summary' and 'vulnerabilities' in metric.metric_name %}
+                                            {% set data = metric.value|from_json %}
+                                            <div class="display-4 text-danger fw-bold">{{ data.value or 0 }}</div>
+                                            <div class="text-muted">Issues</div>
+                                            {% if data.value == 0 %}
+                                                <div class="badge bg-success mt-2">Secure</div>
+                                            {% elif data.value <= 5 %}
+                                                <div class="badge bg-warning mt-2">Minor</div>
+                                            {% else %}
+                                                <div class="badge bg-danger mt-2">Critical</div>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3">
+                            <div class="card h-100">
+                                <div class="card-header bg-gradient-warning text-dark">
+                                    <h5 class="mb-0"><i class="bi bi-clock"></i> Technical Debt</h5>
+                                    <small>Time to fix issues</small>
+                                </div>
+                                <div class="card-body text-center">
+                                    {% for metric in sonar_metrics %}
+                                        {% if metric.metric_type == 'summary' and 'technical_debt' in metric.metric_name %}
+                                            {% set data = metric.value|from_json %}
+                                            <div class="display-4 text-warning fw-bold">{{ data.value or 0 }}</div>
+                                            <div class="text-muted">Hours</div>
+                                            {% if data.value <= 40 %}
+                                                <div class="badge bg-success mt-2">Low</div>
+                                            {% elif data.value <= 120 %}
+                                                <div class="badge bg-warning mt-2">Moderate</div>
+                                            {% else %}
+                                                <div class="badge bg-danger mt-2">High</div>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Code Quality Charts Row -->
+                    <div class="row mb-4">
+                        <div class="col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-gradient-primary text-white">
+                                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Quality Metrics Overview</h5>
+                                    <small>Distribution of quality issues</small>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="sonarQualityChart" width="300" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-gradient-secondary text-white">
+                                    <h5 class="mb-0"><i class="bi bi-graph-up"></i> Quality Trend</h5>
+                                    <small>Quality metrics over time</small>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="sonarTrendChart" width="300" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project Breakdown Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h5><i class="bi bi-folder-symlink"></i> Project Quality Breakdown</h5>
+                                        <small class="text-muted">Project-wise quality metrics and analysis</small>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    {% set projects_data = [] %}
+                                    {% for metric in sonar_metrics %}
+                                        {% if metric.metric_type == 'detailed' and 'projects_breakdown' in metric.metric_name %}
+                                            {% set projects_data = metric.value|from_json %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if projects_data %}
+                                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                                        <table class="table table-hover sonar-content-table table-fixed">
+                                            <thead>
+                                                <tr>
+                                                    <th>Project</th>
+                                                    <th>Code Smells</th>
+                                                    <th>Coverage</th>
+                                                    <th>Vulnerabilities</th>
+                                                    <th>Technical Debt</th>
+                                                    <th>Security Rating</th>
+                                                    <th>Duplicated Lines</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for project in projects_data %}
+                                                <tr>
+                                                    <td>
+                                                        <span class="badge bg-success fs-6">{{ project.name }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <span class="badge bg-secondary me-2">{{ project.code_smells or 0 }}</span>
+                                                            {% if project.code_smells <= 10 %}
+                                                                <i class="bi bi-check-circle text-success"></i>
+                                                            {% elif project.code_smells <= 50 %}
+                                                                <i class="bi bi-exclamation-triangle text-warning"></i>
+                                                            {% else %}
+                                                                <i class="bi bi-x-circle text-danger"></i>
+                                                            {% endif %}
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="progress me-2" style="width: 100px; height: 8px;">
+                                                                <div class="progress-bar bg-info" style="width: {{ project.coverage or 0 }}%"></div>
+                                                            </div>
+                                                            <span class="badge bg-info">{{ project.coverage|round(1) or 0 }}%</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <span class="badge {{ 'bg-success' if project.vulnerabilities == 0 else 'bg-danger' }} me-2">
+                                                                {{ project.vulnerabilities or 0 }}
+                                                            </span>
+                                                            {% if project.vulnerabilities == 0 %}
+                                                                <i class="bi bi-shield-check text-success"></i>
+                                                            {% else %}
+                                                                <i class="bi bi-shield-exclamation text-danger"></i>
+                                                            {% endif %}
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-warning">{{ project.technical_debt or 0 }}h</span>
+                                                    </td>
+                                                    <td>
+                                                        {% set rating = project.security_rating or 'E' %}
+                                                        <span class="badge {{ 'bg-success' if rating in ['A', 'B'] else 'bg-warning' if rating == 'C' else 'bg-danger' }}">
+                                                            {{ rating }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-secondary">{{ project.duplicated_lines or 0 }}</span>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-folder display-1 text-muted"></i>
+                                        <h6 class="mt-2">No project breakdown available</h6>
+                                        <p class="text-muted">SonarCube project analysis data will appear here.</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-shield-check display-1 text-muted"></i>
+                        <h6 class="mt-2">No SonarCube metrics available</h6>
+                        <p class="text-muted">Configure SonarCube settings to collect code quality and security metrics.</p>
+                        <a href="{{ url_for('main.teams') }}#tools-tab" class="btn btn-outline-primary">
+                            <i class="bi bi-gear"></i> Configure SonarCube
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        
+    </div> <!-- End of accordion -->
+</div>
+
+
+
+
+<!-- Data Management Section -->
+<div class="card">
+    <div class="card-header">
+        <h6><i class="bi bi-arrow-clockwise"></i> Data Management</h6>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <!-- Refresh Data Button -->
+            <div class="col-md-6">
+                <button type="button" class="btn btn-primary w-100" onclick="refreshData()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh Dashboard
+                </button>
+                <small class="text-muted">Refreshes data from PostgreSQL with current filters applied</small>
+            </div>
+            
+            <!-- Trigger Collection Button -->
+            <div class="col-md-6">
+                <button type="button" class="btn btn-outline-success w-100" onclick="triggerDataCollection()">
+                    <i class="bi bi-cloud-download"></i> Trigger Collection
+                </button>
+                <small class="text-muted">Fetch fresh data from external tools</small>
+            </div>
+        </div>
+        
+        <!-- Test Data Section (Development) -->
+        <hr>
+        <div class="row g-3">
+            
+            
+            <!-- Data Status -->
+            <div class="col-md-6">
+                <div class="text-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> Data Flow:<br>
+                        External Tools → Batch Job → PostgreSQL → Dashboard
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize dashboard view switching
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDashboardViews();
+    setDropdownFromURL();
+});
+
+function initializeDashboardViews() {
+    // Get all dashboard view radio buttons
+    const viewButtons = document.querySelectorAll('input[name="dashboardView"]');
+    const defaultDashboard = document.getElementById('defaultDashboard');
+    const repositoryDashboard = document.getElementById('repositoryDashboard');
+    
+    // Add event listeners to handle view switching
+    viewButtons.forEach(button => {
+        button.addEventListener('change', function() {
+            if (this.checked) {
+                handleViewChange(this.id);
+            }
+        });
+    });
+}
+
+function handleViewChange(viewId) {
+    const defaultDashboard = document.getElementById('defaultDashboard');
+    const individualDashboard = document.getElementById('individualDashboard');
+    const repositoryDashboard = document.getElementById('repositoryDashboard');
+    
+    // Hide all dashboard views
+    if (defaultDashboard) defaultDashboard.style.display = 'none';
+    if (individualDashboard) individualDashboard.style.display = 'none';
+    if (repositoryDashboard) repositoryDashboard.style.display = 'none';
+    
+    // Show the selected view
+    if (viewId === 'individualSnapshot') {
+        if (individualDashboard) {
+            individualDashboard.style.display = 'block';
+        }
+    } else if (viewId === 'repositoryView') {
+        if (repositoryDashboard) {
+            repositoryDashboard.style.display = 'block';
+        }
+    } else {
+        // Show default dashboard for Team, Release, Sprint views
+        if (defaultDashboard) {
+            defaultDashboard.style.display = 'block';
+        }
+    }
+}
+
+function showRefreshingState(button) {
+    button.disabled = true;
+    button.innerHTML = '<i class="bi bi-arrow-clockwise me-1 spinner-border spinner-border-sm"></i> Refreshing...';
+}
+
+function onDaysFilterChange() {
+    // Get the selected days value
+    const selectedDays = document.getElementById('daysFilter').value;
+    console.log(`🔄 Days filter changed to: ${selectedDays} days`);
+    
+    // Show loading indicator
+    const daysFilter = document.getElementById('daysFilter');
+    const originalColor = daysFilter.style.backgroundColor;
+    daysFilter.style.backgroundColor = '#e3f2fd';
+    daysFilter.disabled = true;
+    
+    // Use the PostgreSQL-only refresh to update data immediately
+    console.log(`🔄 Auto-refreshing PostgreSQL data for last ${selectedDays} days`);
+    
+    // Navigate to metrics page with updated filter - this will trigger a refresh with new filter
+    window.location.href = `/metrics?days=${selectedDays}`;
+}
+
+function refreshData() {
+    const selectedDays = document.getElementById('daysFilter').value;
+    const refreshButton = event.target;
+    
+    // Show loading state
+    const originalText = refreshButton.innerHTML;
+    refreshButton.innerHTML = '<i class="bi bi-arrow-clockwise spinner-border spinner-border-sm me-1"></i> Refreshing...';
+    refreshButton.disabled = true;
+    
+    console.log(`🔄 Manual refresh: PostgreSQL data for last ${selectedDays} days`);
+    
+    // Use the PostgreSQL-only refresh endpoint
+    const formData = new FormData();
+    formData.append('days', selectedDays);
+    
+    fetch(`/refresh-data/{{ team.id }}`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            // Redirect to metrics page with updated filter to show refreshed data
+            window.location.href = `/metrics?days=${selectedDays}`;
+        } else {
+            throw new Error('PostgreSQL refresh failed');
+        }
+    })
+    .catch(error => {
+        console.error('Error refreshing PostgreSQL data:', error);
+        
+        // Reset button state
+        refreshButton.innerHTML = originalText;
+        refreshButton.disabled = false;
+        
+        // Show error message
+        showAlert('Failed to refresh data from PostgreSQL. Please check if data exists for the selected period.', 'warning');
+    });
+}
+
+function triggerDataCollection() {
+    const selectedDays = document.getElementById('daysFilter').value;
+    
+    if (confirm('This will fetch fresh data from external tools (GitHub, Jira, SonarCube). This may take a few minutes. Continue?')) {
+        // Show loading indicator
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-spinner"></i> Collecting...';
+        button.disabled = true;
+        
+        // Trigger collection with batch flag
+        const formData = new FormData();
+        formData.append('days', selectedDays);
+        formData.append('trigger_batch', 'true');
+        
+        fetch(`/refresh-data/{{ team.id }}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.text();
+            }
+            throw new Error('Collection failed');
+        })
+        .then(() => {
+            // Redirect to show results
+            window.location.href = `/metrics?days=${selectedDays}`;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            button.innerHTML = originalText;
+            button.disabled = false;
+            alert('Failed to trigger data collection. Please try again.');
+        });
+    }
+}
+
+function createTestData() {
+    if (confirm('This will create sample test data for development. Continue?')) {
+        // Show loading indicator
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-spinner"></i> Creating...';
+        button.disabled = true;
+        
+        fetch('/api/seed-test-data', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert(`Test data created successfully! ${data.data.metrics_created} metrics generated.`);
+                // Refresh page to show new data
+                window.location.reload();
+            } else {
+                alert(`Failed to create test data: ${data.message}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to create test data. Please try again.');
+        })
+        .finally(() => {
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+    }
+}
+
+function setDropdownFromURL() {
+    // Get days parameter from current URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const daysParam = urlParams.get('days');
+    
+    // Set dropdown value if parameter exists
+    const daysSelect = document.getElementById('daysFilter');
+    if (daysSelect && daysParam) {
+        console.log('Setting dropdown to:', daysParam);
+        daysSelect.value = daysParam;
+        
+        // Double-check that it was set correctly
+        setTimeout(() => {
+            console.log('Dropdown value after setting:', daysSelect.value);
+        }, 100);
+    } else {
+        console.log('No days parameter found, using default');
+    }
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const releaseFilter = document.getElementById('releaseFilter');
+    const releaseSections = document.querySelectorAll('.release-section');
+
+    if (releaseFilter) {
+        releaseFilter.addEventListener('change', function() {
+            const selectedRelease = this.value;
+            
+            releaseSections.forEach(section => {
+                if (selectedRelease === 'all' || section.dataset.release === selectedRelease) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        });
+    }
+});
+
+// Initialize pagination when document is ready
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(setupTablePagination, 100);
+    // Initialize SonarCube charts
+    initializeSonarCharts();
+});
+
+// Initialize SonarCube charts
+function initializeSonarCharts() {
+    // Initialize SonarCube quality overview chart
+    initializeSonarQualityChart();
+    // Initialize SonarCube trend chart
+    initializeSonarTrendChart();
+}
+
+// Initialize SonarCube Quality Overview Chart
+function initializeSonarQualityChart() {
+    const canvas = document.getElementById('sonarQualityChart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    
+    // Prepare SonarCube quality data
+    const qualityData = {
+        {% if sonar_metrics %}
+        {% set code_smells = 0 %}
+        {% set vulnerabilities = 0 %}
+        {% set technical_debt = 0 %}
+        {% set coverage = 0 %}
+        {% for metric in sonar_metrics %}
+            {% if metric.metric_type == 'summary' %}
+                {% set data = metric.value|from_json %}
+                {% if 'code_smells' in metric.metric_name %}
+                    {% set code_smells = data.value or 0 %}
+                {% elif 'vulnerabilities' in metric.metric_name %}
+                    {% set vulnerabilities = data.value or 0 %}
+                {% elif 'technical_debt' in metric.metric_name %}
+                    {% set technical_debt = data.value or 0 %}
+                {% elif 'coverage' in metric.metric_name %}
+                    {% set coverage = data.value or 0 %}
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+        labels: ['Code Smells', 'Vulnerabilities', 'Technical Debt (hrs)', 'Coverage %'],
+        data: [{{ code_smells }}, {{ vulnerabilities }}, {{ technical_debt }}, {{ coverage }}],
+        colors: ['#28a745', '#dc3545', '#ffc107', '#17a2b8']
+        {% else %}
+        labels: ['Code Smells', 'Vulnerabilities', 'Technical Debt', 'Coverage'],
+        data: [0, 0, 0, 0],
+        colors: ['#28a745', '#dc3545', '#ffc107', '#17a2b8']
+        {% endif %}
+    };
+    
+    // Destroy existing chart if it exists
+    if (window.sonarQualityChart) {
+        window.sonarQualityChart.destroy();
+    }
+    
+    const config = {
+        type: 'doughnut',
+        data: {
+            labels: qualityData.labels,
+            datasets: [{
+                label: 'Quality Metrics',
+                data: qualityData.data,
+                backgroundColor: qualityData.colors,
+                borderColor: qualityData.colors,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 10,
+                        usePointStyle: true
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.parsed || 0;
+                            if (label.includes('Coverage')) {
+                                return label + ': ' + value + '%';
+                            } else if (label.includes('Technical Debt')) {
+                                return label + ': ' + value + ' hours';
+                            } else {
+                                return label + ': ' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    
+    window.sonarQualityChart = new Chart(ctx, config);
+}
+
+// Initialize SonarCube Trend Chart
+function initializeSonarTrendChart() {
+    const canvas = document.getElementById('sonarTrendChart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    
+    // Sample trend data (in a real implementation, this would come from time-series data)
+    const trendData = {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+        datasets: [
+            {
+                label: 'Code Smells',
+                data: [65, 59, 48, 45],
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                tension: 0.4
+            },
+            {
+                label: 'Vulnerabilities',
+                data: [8, 6, 4, 3],
+                borderColor: '#dc3545',
+                backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                tension: 0.4
+            },
+            {
+                label: 'Coverage %',
+                data: [78, 82, 85, 87],
+                borderColor: '#17a2b8',
+                backgroundColor: 'rgba(23, 162, 184, 0.2)',
+                tension: 0.4
+            }
+        ]
+    };
+    
+    // Destroy existing chart if it exists
+    if (window.sonarTrendChart) {
+        window.sonarTrendChart.destroy();
+    }
+    
+    const config = {
+        type: 'line',
+        data: trendData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 10,
+                        usePointStyle: true
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.dataset.label || '';
+                            const value = context.parsed.y || 0;
+                            if (label.includes('Coverage')) {
+                                return label + ': ' + value + '%';
+                            } else {
+                                return label + ': ' + value;
+                            }
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value;
+                        }
+                    }
+                }
+            },
+            elements: {
+                point: {
+                    radius: 4,
+                    hoverRadius: 6
+                }
+            }
+        }
+    };
+    
+    window.sonarTrendChart = new Chart(ctx, config);
+}
+
+</script>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+// Initialize charts when document is ready
+document.addEventListener('DOMContentLoaded', function() {
+    {% if jira_metrics %}
+        // Initialize Burndown Chart
+        {% for metric in jira_metrics %}
+            {% if metric.metric_type == 'burndown' %}
+                {% set burndown_data = metric.value|from_json %}
+                const burndownCtx = document.getElementById('burndownChart').getContext('2d');
+                new Chart(burndownCtx, {
+                    type: 'line',
+                    data: {
+                        labels: Object.keys({{ burndown_data|tojson }}),
+                        datasets: [{
+                            label: 'Remaining Points',
+                            data: Object.values({{ burndown_data|tojson }}).map(sprint => sprint.remaining_points),
+                            borderColor: 'rgb(255, 99, 132)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            {% endif %}
+        {% endfor %}
+
+        // Initialize Cycle Time Chart
+        {% for metric in jira_metrics %}
+            {% if metric.metric_type == 'cycle_time' %}
+                {% set cycle_data = metric.value|from_json %}
+                const cycleTimeCtx = document.getElementById('cycleTimeChart').getContext('2d');
+                new Chart(cycleTimeCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys({{ cycle_data.average_cycle_times|tojson }}),
+                        datasets: [{
+                            label: 'Average Days',
+                            data: Object.values({{ cycle_data.average_cycle_times|tojson }}),
+                            backgroundColor: 'rgba(54, 162, 235, 0.8)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            {% endif %}
+        {% endfor %}
+
+        {% for metric in jira_metrics %}
+            {% if metric.metric_type == 'open_closed_trends' %}
+                {% set oc_data = metric.value|from_json %}
+                const oc_data = {{ oc_data | tojson }};
+                const ocCtx = document.getElementById('openclosedchart').getContext('2d');
+                new Chart(ocCtx, {
+                    type: 'line',
+                    data: {
+                        labels: oc_data.months,
+                        datasets: [ {
+                            label: 'Open Issues',
+                            data: oc_data.open_issues,
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            fill: true,
+                            tension: 0.4, // curved line
+                        },
+                        {
+                            label: 'Closed Issues',
+                            data: oc_data.closed_issues,
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            fill: true,
+                            tension: 0.4, // curved line
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Open vs Closed Issues Over Time'
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                }});
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    
+    // Contributors View Toggle Functionality
+    setupContributorsViewToggle();
+    
+    // Lines of Code by Technology Toggle Functionality
+    setupLOCViewToggle();
+});
+
+// Contributors View Toggle Functions
+function setupContributorsViewToggle() {
+    const gridViewBtn = document.getElementById('gridViewBtn');
+    const listViewBtn = document.getElementById('listViewBtn');
+    
+    if (gridViewBtn) {
+        gridViewBtn.addEventListener('change', function() {
+            if (this.checked) {
+                switchContributorsView('grid');
+            }
+        });
+    }
+    
+    if (listViewBtn) {
+        listViewBtn.addEventListener('change', function() {
+            if (this.checked) {
+                switchContributorsView('list');
+            }
+        });
+    }
+}
+
+function switchContributorsView(view) {
+    const gridViews = document.querySelectorAll('.contributors-grid-view');
+    const listViews = document.querySelectorAll('.contributors-list-view');
+    
+    if (view === 'grid') {
+        gridViews.forEach(element => {
+            element.style.display = 'block';
+        });
+        listViews.forEach(element => {
+            element.style.display = 'none';
+        });
+    } else if (view === 'list') {
+        gridViews.forEach(element => {
+            element.style.display = 'none';
+        });
+        listViews.forEach(element => {
+            element.style.display = 'block';
+        });
+    }
+}
+
+// Lines of Code by Technology Toggle Functions
+let currentChartType = 'pie'; // Default chart type
+let isChartViewActive = false;
+
+function setupLOCViewToggle() {
+    const tableViewBtn = document.getElementById('locTableViewBtn');
+    
+    if (tableViewBtn) {
+        tableViewBtn.addEventListener('change', function() {
+            if (this.checked) {
+                switchLOCView('table');
+                isChartViewActive = false;
+            }
+        });
+    }
+    
+    // Set up chart type dropdown options
+    const chartTypeOptions = document.querySelectorAll('.chart-type-option');
+    chartTypeOptions.forEach(option => {
+        option.addEventListener('click', function(e) {
+            e.preventDefault();
+            currentChartType = this.getAttribute('data-chart-type');
+            
+            // Update the dropdown button appearance
+            updateChartDropdownButton(currentChartType);
+            
+            // Switch to chart view and show the selected chart
+            switchLOCView('chart');
+            isChartViewActive = true;
+            
+            // Uncheck table view
+            if (tableViewBtn) {
+                tableViewBtn.checked = false;
+            }
+            
+            // Initialize chart with selected type
+            setTimeout(() => {
+                initializeLOCMainChart();
+            }, 100);
+        });
+    });
+}
+
+function updateChartDropdownButton(chartType) {
+    const dropdownBtn = document.getElementById('chartDropdownBtn');
+    if (dropdownBtn) {
+        const iconElement = dropdownBtn.querySelector('i');
+        const textElement = dropdownBtn.querySelector('.chart-type-text');
+        
+        // Update icon and text based on chart type
+        const chartConfig = {
+            'pie': { icon: 'bi bi-pie-chart-fill', text: 'Pie Chart' },
+            'bar': { icon: 'bi bi-bar-chart-fill', text: 'Bar Chart' },
+            'doughnut': { icon: 'bi bi-circle', text: 'Doughnut' },
+            'line': { icon: 'bi bi-graph-up', text: 'Line Chart' },
+            'radar': { icon: 'bi bi-diagram-3-fill', text: 'Radar Chart' }
+        };
+        
+        const config = chartConfig[chartType] || chartConfig['bar'];
+        
+        if (iconElement) {
+            iconElement.className = config.icon + ' me-1';
+        }
+        if (textElement) {
+            textElement.textContent = config.text;
+        }
+        
+        // Add active styling to dropdown button
+        dropdownBtn.classList.remove('btn-outline-secondary');
+        dropdownBtn.classList.add('btn-secondary');
+    }
+}
+
+function switchLOCView(view) {
+    const tableViews = document.querySelectorAll('.loc-table-view');
+    const chartViews = document.querySelectorAll('.loc-chart-view');
+    const dropdownBtn = document.getElementById('chartDropdownBtn');
+    
+    if (view === 'table') {
+        tableViews.forEach(element => {
+            element.style.display = 'block';
+        });
+        chartViews.forEach(element => {
+            element.style.display = 'none';
+        });
+        
+        // Reset dropdown button styling
+        if (dropdownBtn) {
+            dropdownBtn.classList.remove('btn-secondary');
+            dropdownBtn.classList.add('btn-outline-secondary');
+            
+            // Reset to default text and icon
+            const iconElement = dropdownBtn.querySelector('i');
+            const textElement = dropdownBtn.querySelector('.chart-type-text');
+            if (iconElement) {
+                iconElement.className = 'bi bi-bar-chart-fill me-1';
+            }
+            if (textElement) {
+                textElement.textContent = 'Charts';
+            }
+        }
+    } else if (view === 'chart') {
+        tableViews.forEach(element => {
+            element.style.display = 'none';
+        });
+        chartViews.forEach(element => {
+            element.style.display = 'block';
+        });
+    }
+}
+
+// Initialize the main LOC chart
+function initializeLOCMainChart() {
+    const canvas = document.getElementById('locTechnologyChartMain');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    
+    // Get data from the dashboard
+    const chartData = {
+        {% if dashboard_data.lines_by_technology %}
+        labels: {{ dashboard_data.lines_by_technology.keys() | list | tojson }},
+        data: {{ dashboard_data.lines_by_technology.values() | list | tojson }},
+        colors: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14', '#20c997', '#6c757d']
+        {% else %}
+        labels: [],
+        data: [],
+        colors: []
+        {% endif %}
+    };
+    
+    // Destroy existing chart if it exists
+    if (window.locMainChart) {
+        window.locMainChart.destroy();
+    }
+    
+    const config = {
+        type: currentChartType,
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: 'Lines of Code',
+                data: chartData.data,
+                backgroundColor: chartData.colors.slice(0, chartData.labels.length),
+                borderColor: chartData.colors.slice(0, chartData.labels.length),
+                borderWidth: currentChartType === 'line' ? 3 : 1,
+                fill: currentChartType === 'line' ? false : true,
+                tension: currentChartType === 'line' ? 0.4 : 0
+            }]
+        },
+        options: getChartOptions(currentChartType, chartData)
+    };
+    
+    window.locMainChart = new Chart(ctx, config);
+}
+
+// Get chart options based on chart type
+function getChartOptions(chartType, chartData) {
+    const baseOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 8,
+                    usePointStyle: true,
+                    font: {
+                        size: 9
+                    }
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const total = chartData.data.reduce((a, b) => a + b, 0);
+                        const percentage = ((context.parsed.y || context.parsed) / total * 100).toFixed(1);
+                        return context.label + ': ' + (context.parsed.y || context.parsed).toLocaleString() + ' lines (' + percentage + '%)';
+                    }
+                }
+            }
+        }
+    };
+    
+    // Add specific options based on chart type
+    if (chartType === 'bar') {
+        baseOptions.scales = {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return value.toLocaleString();
+                    }
+                }
+            },
+            x: {
+                ticks: {
+                    maxRotation: 45,
+                    minRotation: 0
+                }
+            }
+        };
+        baseOptions.plugins.legend.display = false;
+    } else if (chartType === 'line') {
+        baseOptions.scales = {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return value.toLocaleString();
+                    }
+                }
+            }
+        };
+        baseOptions.elements = {
+            point: {
+                radius: 6,
+                hoverRadius: 8
+            }
+        };
+    } else if (chartType === 'radar') {
+        baseOptions.scales = {
+            r: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return value.toLocaleString();
+                    }
+                }
+            }
+        };
+    }
+    
+    return baseOptions;
+}
+
+// Add pagination functionality for table rows
+function setupTablePagination() {
+    const table = document.querySelector('.github-content-table tbody');
+    if (!table) return;
+    
+    const rows = Array.from(table.querySelectorAll('tr'));
+    const rowsPerPage = 10;
+    let currentPage = 1;
+    const totalPages = Math.ceil(rows.length / rowsPerPage);
+    
+    function showPage(page) {
+        const start = (page - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+        
+        rows.forEach((row, index) => {
+            if (index >= start && index < end) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        updatePaginationControls(page, totalPages);
+    }
+    
+    function updatePaginationControls(current, total) {
+        let paginationContainer = document.querySelector('.table-pagination');
+        if (!paginationContainer) {
+            paginationContainer = document.createElement('div');
+            paginationContainer.className = 'table-pagination d-flex justify-content-between align-items-center mt-3';
+            table.parentElement.parentElement.appendChild(paginationContainer);
+        }
+        
+        paginationContainer.innerHTML = `
+            <div class="pagination-info">
+                <small class="text-muted">
+                    Showing ${((current - 1) * rowsPerPage) + 1} to ${Math.min(current * rowsPerPage, rows.length)} of ${rows.length} repositories
+                </small>
+            </div>
+            <div class="pagination-controls">
+                <button class="btn btn-sm btn-outline-secondary me-1" onclick="changePage(${current - 1})" ${current === 1 ? 'disabled' : ''}>
+                    <i class="bi bi-chevron-left"></i> Previous
+                </button>
+                <span class="mx-2 small">Page ${current} of ${total}</span>
+                <button class="btn btn-sm btn-outline-secondary ms-1" onclick="changePage(${current + 1})" ${current === total ? 'disabled' : ''}>
+                    Next <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        `;
+    }
+    
+    window.changePage = function(page) {
+        if (page >= 1 && page <= totalPages) {
+            currentPage = page;
+            showPage(currentPage);
+        }
+    };
+    
+    // Initialize pagination if there are more than 10 rows
+    if (rows.length > rowsPerPage) {
+        showPage(1);
+    }
+}
+
+</script>
+
+{% endblock %}

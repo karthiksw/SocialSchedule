@@ -1,0 +1,447 @@
+<!-- Main Dashboard Content for Team/Individual/Release/Sprint Views -->
+
+<style>
+    /* Custom gradients and styles */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+    }
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+    }
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #ff8c00 100%);
+    }
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+    }
+    .bg-gradient-dark {
+        background: linear-gradient(135deg, #343a40 0%, #495057 100%);
+    }
+    
+    .metric-card {
+        transition: transform 0.2s;
+        border: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .file-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    /* Custom scrollbar */
+    .file-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .file-list::-webkit-scrollbar-track {
+        background: #f8f9fa;
+        border-radius: 3px;
+    }
+    
+    .file-list::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 3px;
+    }
+    
+    .file-list::-webkit-scrollbar-thumb:hover {
+        background: #adb5bd;
+    }
+    </style>
+
+<!-- Dashboard Summary Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-primary text-white h-100 metric-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Lines of Code</h6>
+                        <h2 class="mb-0">{{ "{:,}".format(dashboard_data.total_lines_of_code) }}</h2>
+                        <small>Aggregated across {{ dashboard_data.repositories_analyzed }} selected repositories</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-code-slash" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-success text-white h-100 metric-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Active Contributors</h6>
+                        <h2 class="mb-0">{{ dashboard_data.active_contributors }}</h2>
+                        <small>Unique developers</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-people" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-info text-white h-100 metric-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Pull Requests</h6>
+                        <h2 class="mb-0">{{ dashboard_data.total_pull_requests }}</h2>
+                        <small>{{ dashboard_data.avg_lines_per_pr }} avg lines/PR</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-git" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card bg-gradient-warning text-white h-100 metric-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Commits</h6>
+                        <h2 class="mb-0">{{ dashboard_data.total_commits }}</h2>
+                        <small>All repositories</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PR Quality vs Code Quality Row -->
+<div class="row mb-4">
+    <!-- PR Quality Metrics (Left Column) -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-gradient-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-git"></i> PR Quality Metrics</h5>
+                <small>Pull request review efficiency and quality indicators</small>
+            </div>
+            <div class="card-body">
+                <!-- PR Quality Summary Cards -->
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="card bg-gradient-primary text-white metric-card">
+                            <div class="card-body p-3 text-center">
+                                <i class="bi bi-clock-history d-block mb-1" style="font-size: 1.5rem;"></i>
+                                <h6 class="mb-1">{{ pr_quality_metrics.avg_time_to_review_hours|round(1) }}</h6>
+                                <small>Hours to Review</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card bg-gradient-success text-white metric-card">
+                            <div class="card-body p-3 text-center">
+                                <i class="bi bi-people-fill d-block mb-1" style="font-size: 1.5rem;"></i>
+                                <h6 class="mb-1">{{ pr_quality_metrics.avg_reviewers_per_pr|round(1) }}</h6>
+                                <small>Avg Reviewers</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <div class="card bg-gradient-info text-white metric-card">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-1">{{ pr_quality_metrics.small_prs }}</h6>
+                                <small>Small PRs</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card bg-gradient-warning text-white metric-card">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-1">{{ pr_quality_metrics.medium_prs }}</h6>
+                                <small>Medium PRs</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card bg-gradient-danger text-white metric-card">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-1">{{ pr_quality_metrics.large_prs }}</h6>
+                                <small>Large PRs</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Review Quality Stats -->
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="card bg-gradient-success text-white metric-card">
+                            <div class="card-body p-3 text-center">
+                                <h6 class="mb-1">{{ pr_quality_metrics.prs_with_reviews }}</h6>
+                                <small>With Reviews</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card bg-gradient-danger text-white metric-card">
+                            <div class="card-body p-3 text-center">
+                                <h6 class="mb-1">{{ pr_quality_metrics.prs_without_reviews }}</h6>
+                                <small>No Reviews</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Quality & Complexity (Right Column) -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-gradient-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-code-square"></i> Code Quality & Complexity</h5>
+                <small>File changes, ownership patterns and complexity metrics</small>
+            </div>
+            <div class="card-body">
+                <!-- Code Quality Summary Cards -->
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="card bg-gradient-success text-white metric-card">
+                            <div class="card-body p-3 text-center">
+                                <i class="bi bi-plus-circle d-block mb-1" style="font-size: 1.5rem;"></i>
+                                <h6 class="mb-1">{{ "{:,}".format(code_quality_metrics.total_lines_added) }}</h6>
+                                <small>Lines Added</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card bg-gradient-danger text-white metric-card">
+                            <div class="card-body p-3 text-center">
+                                <i class="bi bi-dash-circle d-block mb-1" style="font-size: 1.5rem;"></i>
+                                <h6 class="mb-1">{{ "{:,}".format(code_quality_metrics.total_lines_deleted) }}</h6>
+                                <small>Lines Deleted</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <div class="card bg-gradient-info text-white metric-card">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-1">{{ code_quality_metrics.total_files_tracked }}</h6>
+                                <small>Files Tracked</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card bg-gradient-warning text-white metric-card">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-1">{{ code_quality_metrics.large_files_count }}</h6>
+                                <small>Large Files</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card bg-gradient-primary text-white metric-card">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-1">{{ code_quality_metrics.active_contributors_count }}</h6>
+                                <small>Contributors</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Most Changed Files -->
+                <div class="mt-3">
+                    <h6><i class="bi bi-file-earmark-text"></i> Most Changed Files</h6>
+                    <div class="file-list">
+                        {% for file in code_quality_metrics.most_changed_files[:8] %}
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                            <span class="text-truncate" style="max-width: 200px;" title="{{ file.file }}">
+                                <small>{{ file.file }}</small>
+                            </span>
+                            <span class="badge bg-primary">{{ file.changes }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Charts and Analytics Section -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-bar-chart"></i> Lines of Code by Technology</h6>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="locView" id="locTableViewBtn" checked>
+                        <label class="btn btn-outline-secondary" for="locTableViewBtn" title="Table View" style="font-size: 0.75rem; padding: 0.2rem 0.4rem;">
+                            <i class="bi bi-table"></i>
+                        </label>
+                        
+                        <!-- Chart Dropdown Button -->
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="chartDropdownBtn" style="font-size: 0.75rem; padding: 0.2rem 0.4rem;">
+                                <i class="bi bi-bar-chart-fill me-1"></i><span class="chart-type-text">Charts</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="pie">
+                                    <i class="bi bi-pie-chart-fill me-2"></i>Pie Chart
+                                </a></li>
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="bar">
+                                    <i class="bi bi-bar-chart-fill me-2"></i>Bar Chart
+                                </a></li>
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="doughnut">
+                                    <i class="bi bi-circle me-2"></i>Doughnut Chart
+                                </a></li>
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="line">
+                                    <i class="bi bi-graph-up me-2"></i>Line Chart
+                                </a></li>
+                                <li><a class="dropdown-item chart-type-option" href="#" data-chart-type="radar">
+                                    <i class="bi bi-diagram-3-fill me-2"></i>Radar Chart
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" style="height: 250px; position: relative;">
+                <!-- Table View (Default) -->
+                <div class="loc-table-view" style="height: 100%; overflow-y: auto;">
+                    {% for tech, lines in dashboard_data.lines_by_technology.items() %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
+                        <span><strong>{{ tech }}</strong></span>
+                        <span class="badge bg-primary">{{ "{:,}".format(lines) }} lines</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Chart View (Hidden by default) -->
+                <div class="loc-chart-view" style="display: none; height: 100%; position: absolute; top: 0; left: 15px; right: 15px; padding: 15px 0;">
+                    <div style="height: 100%; position: relative;">
+                        <canvas id="locTechnologyChartMain" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-person-badge"></i> Active Contributors</h6>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="contributorView" id="gridViewBtn" checked>
+                        <label class="btn btn-outline-secondary" for="gridViewBtn" title="Grid View" style="font-size: 0.75rem; padding: 0.2rem 0.4rem;">
+                            <i class="bi bi-grid-3x3-gap"></i>
+                        </label>
+                        <input type="radio" class="btn-check" name="contributorView" id="listViewBtn">
+                        <label class="btn btn-outline-secondary" for="listViewBtn" title="List View" style="font-size: 0.75rem; padding: 0.2rem 0.4rem;">
+                            <i class="bi bi-list-ul"></i>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" style="height: 250px; position: relative;">
+                <!-- Grid View (Default) -->
+                <div class="contributors-grid-view" style="height: 100%; overflow-y: auto;">
+                    <div class="row">
+                        {% for contributor in dashboard_data.contributor_names %}
+                        <div class="col-6 mb-2">
+                            <span class="badge bg-secondary contributor-badge">{{ contributor.split('@')[0] if '@' in contributor else contributor }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- List View (Hidden by default) -->
+                <div class="contributors-list-view" style="display: none; height: 100%; overflow-y: auto; position: absolute; top: 0; left: 15px; right: 15px; padding: 15px 0;">
+                    {% for contributor in dashboard_data.contributor_names %}
+                    <div class="d-flex align-items-center py-2 border-bottom">
+                        <div class="bg-primary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person text-white"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">{{ contributor.split('@')[0] if '@' in contributor else contributor }}</div>
+                            <small class="text-muted">Active Developer</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6><i class="bi bi-check-circle"></i> Pull Request Status</h6>
+            </div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-4">
+                        <h3 class="text-success">{{ dashboard_data.approved_prs }}</h3>
+                        <small>Approved/Merged</small>
+                    </div>
+                    <div class="col-4">
+                        <h3 class="text-danger">{{ dashboard_data.rejected_prs }}</h3>
+                        <small>Changes Requested</small>
+                    </div>
+                    <div class="col-4">
+                        <h3 class="text-warning">{{ dashboard_data.total_pull_requests - dashboard_data.approved_prs - dashboard_data.rejected_prs }}</h3>
+                        <small>Pending</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6><i class="bi bi-trophy"></i> Top Committers</h6>
+            </div>
+            <div class="card-body">
+                {% for committer, count in dashboard_data.top_committers.items() %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><strong>{{ committer }}</strong></span>
+                    <span class="badge bg-success">{{ count }} commits</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Charts -->
+<script type="application/json" id="codeFrequencyData">
+    {{ code_quality_metrics.code_frequency_data|tojson if code_quality_metrics.code_frequency_data else '[]'|safe }}
+    </script>
+    
+    <script type="application/json" id="fileChangeData">
+    {{ code_quality_metrics.file_change_data|tojson if code_quality_metrics.file_change_data else '[]'|safe }}
+    </script>

@@ -1,0 +1,292 @@
+<!-- Carbon-styled Main Dashboard Content -->
+
+<!-- PR Quality Metrics Section -->
+<div class="bx--row" style="margin-bottom: 3rem;">
+    <div class="bx--col-lg-16">
+        <h2 class="carbon-chart-title">
+            <i class="bi bi-git carbon-icon"></i>
+            PR Quality Metrics
+        </h2>
+        <p style="color: var(--cds-text-secondary); margin-bottom: 2rem;">
+            Pull request review efficiency and quality indicators
+        </p>
+    </div>
+</div>
+
+<div class="bx--row">
+    <!-- Hours to Review -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--primary">
+            <i class="bi bi-clock-history carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in pr_metrics %}
+                    {% if metric.metric_name == 'avg_hours_to_first_review' %}
+                        {{ "%.1f"|format(metric.avg_value or 0) }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Hours to Review</div>
+        </div>
+    </div>
+
+    <!-- Avg Reviewers -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--success">
+            <i class="bi bi-people carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in pr_metrics %}
+                    {% if metric.metric_name == 'avg_reviewers_per_pr' %}
+                        {{ "%.1f"|format(metric.avg_value or 0) }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Avg Reviewers</div>
+        </div>
+    </div>
+
+    <!-- Small PRs -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--info">
+            <i class="bi bi-arrow-up-short carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in pr_metrics %}
+                    {% if metric.metric_name == 'small_prs' %}
+                        {{ metric.total_count or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Small PRs</div>
+        </div>
+    </div>
+
+    <!-- Medium PRs -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--warning">
+            <i class="bi bi-arrow-up carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in pr_metrics %}
+                    {% if metric.metric_name == 'medium_prs' %}
+                        {{ metric.total_count or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Medium PRs</div>
+        </div>
+    </div>
+
+    <!-- Large PRs -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--error">
+            <i class="bi bi-arrow-up-circle carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in pr_metrics %}
+                    {% if metric.metric_name == 'large_prs' %}
+                        {{ metric.total_count or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Large PRs</div>
+        </div>
+    </div>
+
+    <!-- With Reviews -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--success">
+            <i class="bi bi-check-circle carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in pr_metrics %}
+                    {% if metric.metric_name == 'prs_with_reviews' %}
+                        {{ metric.total_count or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">With Reviews</div>
+        </div>
+    </div>
+
+    <!-- No Reviews -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--error">
+            <i class="bi bi-x-circle carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in pr_metrics %}
+                    {% if metric.metric_name == 'prs_without_reviews' %}
+                        {{ metric.total_count or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">No Reviews</div>
+        </div>
+    </div>
+</div>
+
+<!-- Code Quality & Complexity Section -->
+<div class="bx--row" style="margin-bottom: 3rem; margin-top: 4rem;">
+    <div class="bx--col-lg-16">
+        <h2 class="carbon-chart-title">
+            <i class="bi bi-code-slash carbon-icon"></i>
+            Code Quality & Complexity
+        </h2>
+        <p style="color: var(--cds-text-secondary); margin-bottom: 2rem;">
+            File changes, ownership patterns and complexity metrics
+        </p>
+    </div>
+</div>
+
+<div class="bx--row">
+    <!-- Lines Added -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--success">
+            <i class="bi bi-plus-circle carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in code_metrics %}
+                    {% if metric.metric_name == 'lines_added' %}
+                        {{ metric.total_value or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Lines Added</div>
+        </div>
+    </div>
+
+    <!-- Lines Deleted -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--error">
+            <i class="bi bi-dash-circle carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in code_metrics %}
+                    {% if metric.metric_name == 'lines_deleted' %}
+                        {{ metric.total_value or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Lines Deleted</div>
+        </div>
+    </div>
+
+    <!-- Files Tracked -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--info">
+            <i class="bi bi-file-earmark carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in code_metrics %}
+                    {% if metric.metric_name == 'files_changed' %}
+                        {{ metric.total_count or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Files Tracked</div>
+        </div>
+    </div>
+
+    <!-- Large Files -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--warning">
+            <i class="bi bi-file-earmark-fill carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in code_metrics %}
+                    {% if metric.metric_name == 'large_files' %}
+                        {{ metric.total_count or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Large Files</div>
+        </div>
+    </div>
+
+    <!-- Contributors -->
+    <div class="bx--col-lg-4 bx--col-md-6">
+        <div class="bx--tile carbon-metric-tile carbon-metric-tile--primary">
+            <i class="bi bi-person-circle carbon-metric-icon"></i>
+            <div class="carbon-metric-value">
+                {% for metric in code_metrics %}
+                    {% if metric.metric_name == 'unique_contributors' %}
+                        {{ metric.total_count or 0 }}
+                    {% endif %}
+                {% else %}
+                    0
+                {% endfor %}
+            </div>
+            <div class="carbon-metric-label">Contributors</div>
+        </div>
+    </div>
+</div>
+
+<!-- Most Changed Files Section -->
+<div class="bx--row" style="margin-top: 4rem;">
+    <div class="bx--col-lg-16">
+        <div class="carbon-chart-container">
+            <h3 class="carbon-chart-title">
+                <i class="bi bi-list-ul carbon-icon"></i>
+                Most Changed Files
+            </h3>
+            
+            {% if most_changed_files %}
+                <div class="bx--data-table-container" data-table>
+                    <table class="bx--data-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <span class="bx--table-header-label">File Path</span>
+                                </th>
+                                <th>
+                                    <span class="bx--table-header-label">Change Count</span>
+                                </th>
+                                <th>
+                                    <span class="bx--table-header-label">Last Modified</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in most_changed_files[:10] %}
+                            <tr>
+                                <td>
+                                    <span title="{{ file.file_path }}">
+                                        {% if file.file_path|length > 50 %}
+                                            ...{{ file.file_path[-47:] }}
+                                        {% else %}
+                                            {{ file.file_path }}
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="carbon-badge--info">{{ file.change_count }}</span>
+                                </td>
+                                <td>{{ file.last_modified.strftime('%Y-%m-%d') if file.last_modified else 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2rem; color: var(--cds-text-secondary);">
+                    <i class="bi bi-folder-x" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                    <p>No file change data available yet.</p>
+                    <p style="font-size: 0.875rem;">Data will appear here after the first sync completes.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div> 

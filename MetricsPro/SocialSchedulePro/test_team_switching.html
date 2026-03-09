@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Switching Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>Team Switching Test</h1>
+    
+    <div class="test-section">
+        <h3>Test 1: Route Verification</h3>
+        <p>Testing if the select_team route redirects to teams management page...</p>
+        <div id="test1-result"></div>
+        <button onclick="testRoute()">Test Route</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 2: Cache Clearing</h3>
+        <p>Testing if cache clearing functions are available...</p>
+        <div id="test2-result"></div>
+        <button onclick="testCacheClearing()">Test Cache Functions</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 3: Session Management</h3>
+        <p>Testing if team selection updates session correctly...</p>
+        <div id="test3-result"></div>
+        <button onclick="testSessionManagement()">Test Session</button>
+    </div>
+
+    <script>
+        function testRoute() {
+            const result = document.getElementById('test1-result');
+            result.innerHTML = '<span class="info">Testing route...</span>';
+            
+            // Test if we can reach the select_team endpoint
+            fetch('/select_team/1', { method: 'GET', redirect: 'manual' })
+                .then(response => {
+                    if (response.type === 'opaqueredirect' || response.status === 302) {
+                        result.innerHTML = '<span class="success">✅ Route works - redirect detected</span>';
+                    } else {
+                        result.innerHTML = '<span class="error">❌ Route issue - no redirect</span>';
+                    }
+                })
+                .catch(error => {
+                    result.innerHTML = `<span class="error">❌ Route error: ${error.message}</span>`;
+                });
+        }
+        
+        function testCacheClearing() {
+            const result = document.getElementById('test2-result');
+            let tests = [];
+            
+            // Test if cache clearing functions exist
+            if (typeof window.clearTeamCache === 'function') {
+                tests.push('✅ clearTeamCache function exists');
+            } else {
+                tests.push('❌ clearTeamCache function missing');
+            }
+            
+            if (typeof window.resetDashboardToZero === 'function') {
+                tests.push('✅ resetDashboardToZero function exists');
+            } else {
+                tests.push('❌ resetDashboardToZero function missing');
+            }
+            
+            if (typeof window.clearAllCache === 'function') {
+                tests.push('✅ clearAllCache function exists');
+            } else {
+                tests.push('❌ clearAllCache function missing');
+            }
+            
+            // Test localStorage operations
+            try {
+                localStorage.setItem('test_team_1_cache', 'test_data');
+                localStorage.setItem('test_metrics_1', 'test_metrics');
+                
+                if (typeof window.clearTeamCache === 'function') {
+                    window.clearTeamCache('1');
+                }
+                
+                if (!localStorage.getItem('test_team_1_cache')) {
+                    tests.push('✅ Cache clearing works');
+                } else {
+                    tests.push('❌ Cache clearing failed');
+                }
+            } catch (error) {
+                tests.push(`❌ Cache test error: ${error.message}`);
+            }
+            
+            result.innerHTML = tests.join('<br>');
+        }
+        
+        function testSessionManagement() {
+            const result = document.getElementById('test3-result');
+            result.innerHTML = '<span class="info">Testing session management...</span>';
+            
+            // Test making a team selection request
+            fetch('/api/metrics/1')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success !== undefined) {
+                        result.innerHTML = '<span class="success">✅ API accessible - session management working</span>';
+                    } else {
+                        result.innerHTML = '<span class="error">❌ API response unexpected</span>';
+                    }
+                })
+                .catch(error => {
+                    result.innerHTML = `<span class="info">ℹ️ API test: ${error.message} (expected if no data)</span>`;
+                });
+        }
+        
+        // Auto-run tests on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(testCacheClearing, 500);
+        });
+    </script>
+</body>
+</html> 

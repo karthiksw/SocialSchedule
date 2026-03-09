@@ -1,0 +1,76 @@
+/* Repository Filter Styles */
+.repository-filter-container {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.repository-filter-container .ts-wrapper {
+    width: 100%;
+}
+
+.repository-filter-container .ts-control {
+    background-color: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+    min-height: 38px;
+    padding: 0.375rem 0.75rem;
+}
+
+.repository-filter-container .ts-dropdown {
+    background-color: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    margin-top: 0.25rem;
+}
+
+.repository-filter-container .ts-dropdown .option {
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+}
+
+.repository-filter-container .ts-dropdown .option:hover {
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.repository-filter-container .ts-dropdown .option.selected {
+    background-color: var(--bs-primary);
+    color: white;
+}
+
+.repository-filter-container .ts-dropdown .option.selected:hover {
+    background-color: var(--bs-primary);
+}
+
+.repository-filter-container .ts-dropdown .option.selected .remove {
+    color: white;
+    opacity: 0.8;
+}
+
+.repository-filter-container .ts-dropdown .option.selected .remove:hover {
+    opacity: 1;
+}
+
+#selectedRepositories {
+    margin-top: 0.5rem;
+}
+
+#selectedRepositories .badge {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0.25rem;
+    background-color: var(--bs-primary);
+    border: none;
+    border-radius: 0.375rem;
+}
+
+#selectedRepositories .badge .btn-close {
+    margin-left: 0.5rem;
+    opacity: 0.8;
+}
+
+#selectedRepositories .badge .btn-close:hover {
+    opacity: 1;
+}
+
+/* ... existing styles ... */ 

@@ -1,0 +1,545 @@
+import json
+import requests
+from datetime import datetime, timedelta
+from urllib.parse import urlparse
+from database_new import db
+from flask import current_app
+from github_model import (
+    Repository,
+    GitHubCommit,
+    GitHubPullRequest,
+    GitHubPullRequestReview,
+    GitHubLanguage,
+    GitHubTeamMemberActivity,
+    db,
+)
+from services.postgresql_metrics_service import postgresql_metrics_service
+
+
+class GitHubService:
+    def __init__(self, base_url, api_token):
+        self.base_url = base_url.rstrip("/")
+        self.api_token = api_token
+        self.headers = {
+            "Authorization": f"Bearer {api_token}",
+            "Accept": "application/vnd.github.v3+json",
+        }
+
+    def _make_request(self, url, params=None):
+        """Make a request to the GitHub API"""
+        try:
+            response = requests.get(
+                url, headers=self.headers, params=params, timeout=30, verify=False
+            )
+            response.raise_for_status()
+            return response.json()
+        except Exception as e:
+            print(f"Error making request to {url}: {str(e)}")
+            return None
+
+    def _add_team_member_activity_if_not_exists(self, team_id, member_name, activity_type, activity_date, repo_id, batch_id):
+        """Add team member activity only if it doesn't already exist"""
+        try:
+            # Check if this activity already exists
+            existing = GitHubTeamMemberActivity.query.filter_by(
+                team_id=team_id,
+                member_name=member_name,
+                activity_type=activity_type,
+                activity_date=activity_date,
+                repo_id=repo_id,
+                batch_id=batch_id
+            ).first()
+            
+            if not existing:
+                activity = GitHubTeamMemberActivity(
+                    team_id=team_id,
+                    member_name=member_name,
+                    activity_type=activity_type,
+                    activity_date=activity_date,
+                    repo_id=repo_id,
+                    batch_id=batch_id,
+                )
+                db.session.add(activity)
+                return True
+            return False
+        except Exception as e:
+            print(f"Error checking/adding team member activity: {str(e)}")
+            return False
+
+    def get_repositories(self):
+        """Fetch repositories from GitHub API"""
+        try:
+            # Extract organization/user from URL
+            url_parts = self.base_url.split("/")
+            print(f"🔍 Parsing GitHub URL: {self.base_url}")
+            print(f"🔍 URL parts: {url_parts}")
+
+            # Determine if this is a public or enterprise GitHub
+            if "github.com" in self.base_url and "github.ibm.com" not in self.base_url:
+                # Public GitHub
+                base_api_url = "https://api.github.com"
+                print(f"🔍 Using public GitHub API: {base_api_url}")
+            else:
+                # Enterprise GitHub (github.ibm.com, github.enterprise.com, etc.)
+                # Extract base domain (https://github.ibm.com)
+                url_parts = self.base_url.split("/")
+                base_domain = (
+                    f"{url_parts[0]}//{url_parts[2]}"  # https://github.ibm.com
+                )
+                base_api_url = f"{base_domain}/api/v3"
+                print(f"🔍 Using enterprise GitHub API: {base_api_url}")
+                print(f"🔍 Base domain extracted: {base_domain}")
+
+            # Get repositories
+            if len(url_parts) >= 4:  # Changed from 2 to 4 to ensure we have enough parts
+                # For URLs like https://github.ibm.com/essentials-core
+                # url_parts = ['https:', '', 'github.ibm.com', 'essentials-core']
+                # We want the last part as the owner/organization
+                owner = url_parts[-1]  # Changed from -2 to -1
+                print(f"🔍 Owner: {owner}")
+
+                # Fetch repositories for the organization
+                url = f"{base_api_url}/orgs/{owner}/repos"
+                response = self._make_request(url)
+
+                if response and isinstance(response, list):
+                    return response
+                else:
+                    print(f"❌ Invalid response from GitHub API: {response}")
+                    return []
+            else:
+                print("❌ Invalid GitHub URL format")
+                return []
+
+        except Exception as e:
+            print(f"❌ Error fetching repositories: {str(e)}")
+            return []
+
+    def fetch_metrics(self, team_id):
+        """Fetch GitHub metrics for a team"""
+        try:
+            # Get selected repositories for the team
+            repositories = Repository.query.filter_by(
+                team_id=team_id, selected=True
+            ).all()
+            print(
+                f"🔍 DEBUG: Found {len(repositories)} selected repositories for team {team_id}"
+            )
+
+            if not repositories:
+                print(f"⚠️  No selected repositories found for team {team_id}.")
+                return
+
+            for repo in repositories:
+                print(f"📊 Processing repository: {repo.name}")
+                self._fetch_repository_metrics(team_id, repo)
+
+        except Exception as e:
+            print(f"❌ Error in fetch_metrics: {str(e)}")
+            raise Exception(f"Failed to fetch GitHub metrics: {str(e)}")
+
+    def _fetch_repository_metrics(self, team_id, repo):
+        """Fetch metrics for a specific repository"""
+        try:
+            # Parse repository URL to extract organization and repo name
+            repo_url_parts = repo.url.split("/")
+            if len(repo_url_parts) >= 2:
+                owner = repo_url_parts[-2]  # Organization (e.g., PML-Development)
+                repo_name = repo_url_parts[-1]  # Repository name
+            else:
+                owner = repo.name
+                repo_name = repo.name
+
+            # Determine correct API base URL
+            if "github.com" in self.base_url and "github.ibm.com" not in self.base_url:
+                # Public GitHub
+                base_api_url = "https://api.github.com"
+                print(f"🔍 Using public GitHub API: {base_api_url}")
+            else:
+                # Enterprise GitHub (github.ibm.com, github.enterprise.com, etc.)
+                # Extract base domain (https://github.ibm.com)
+                url_parts = self.base_url.split("/")
+                base_domain = (
+                    f"{url_parts[0]}//{url_parts[2]}"  # https://github.ibm.com
+                )
+                base_api_url = f"{base_domain}/api/v3"
+                print(f"🔍 Using enterprise GitHub API: {base_api_url}")
+                print(f"🔍 Base domain extracted: {base_domain}")
+
+            print(f"🔍 Repository details: Owner={owner}, Repo={repo_name}")
+            print(f"🔍 API base URL: {base_api_url}")
+
+            # Fetch essential metrics for dashboard
+            print(f"Processing repository: {repo_name}")
+
+            # Fetch pull requests (needed for dashboard)
+            self._fetch_pull_requests(team_id, base_api_url, owner, repo_name)
+
+            # Fetch commits (needed for dashboard)
+            self._fetch_commits(team_id, base_api_url, owner, repo_name)
+
+            # Fetch contributors (needed for active contributors count)
+            self._fetch_contributors(team_id, base_api_url, owner, repo_name)
+
+            # Fetch languages (needed for dashboard)
+            self._fetch_languages(team_id, base_api_url, owner, repo_name)
+
+            print(f"Completed processing: {repo_name}")
+
+        except Exception as e:
+            # Log error but continue with other repositories
+            print(f"Error fetching metrics for {repo.name}: {str(e)}")
+
+    def _fetch_pull_requests(self, team_id, base_url, owner, repo):
+        try:
+            repo_obj = Repository.query.filter_by(team_id=team_id, name=repo).first()
+            if not repo_obj:
+                print(f"Repository object not found for {repo}")
+                return
+            url = f"{base_url}/repos/{owner}/{repo}/pulls?state=all"
+            response = requests.get(url, headers=self.headers, timeout=30, verify=False)
+            response.raise_for_status()
+            prs = response.json()
+            pr_id_map = {}
+            
+            print(f"📊 Found {len(prs)} pull requests for {repo}")
+            
+            for pr in prs:
+                try:
+                    pr_obj = GitHubPullRequest(
+                        repo_id=repo_obj.id,
+                        pr_number=pr.get("number"),
+                        title=pr.get("title"),
+                        state=pr.get("state"),
+                        created_at=pr.get("created_at"),
+                        updated_at=pr.get("updated_at"),
+                        closed_at=pr.get("closed_at"),
+                        merged_at=pr.get("merged_at"),
+                        author_name=pr.get("user", {}).get("login"),
+                        batch_id="manual",
+                    )
+                    db.session.add(pr_obj)
+                    db.session.flush()  # get pr_obj.id
+                    pr_id_map[pr.get("number")] = pr_obj.id
+                    
+                    # Team member activity for PR
+                    if pr.get("user", {}).get("login"):
+                        self._add_team_member_activity_if_not_exists(
+                            team_id=team_id,
+                            member_name=pr.get("user", {}).get("login"),
+                            activity_type="pr_opened",
+                            activity_date=pr.get("created_at"),
+                            repo_id=repo_obj.id,
+                            batch_id="manual"
+                        )
+                    
+                    # Fetch and insert reviews for this PR
+                    reviews_url = (
+                        f"{base_url}/repos/{owner}/{repo}/pulls/{pr.get('number')}/reviews"
+                    )
+                    reviews_response = requests.get(
+                        reviews_url, headers=self.headers, timeout=15, verify=False
+                    )
+                    if reviews_response.status_code == 200:
+                        reviews = reviews_response.json()
+                        print(f"📊 Found {len(reviews)} reviews for PR #{pr.get('number')}")
+                        
+                        for review in reviews:
+                            try:
+                                review_obj = GitHubPullRequestReview(
+                                    pr_id=pr_obj.id,
+                                    reviewer_name=review.get("user", {}).get("login"),
+                                    state=review.get("state"),
+                                    submitted_at=review.get("submitted_at"),
+                                    batch_id="manual",
+                                )
+                                db.session.add(review_obj)
+                                
+                                # Team member activity for review
+                                if review.get("user", {}).get("login"):
+                                    self._add_team_member_activity_if_not_exists(
+                                        team_id=team_id,
+                                        member_name=review.get("user", {}).get("login"),
+                                        activity_type="pr_reviewed",
+                                        activity_date=review.get("submitted_at"),
+                                        repo_id=repo_obj.id,
+                                        batch_id="manual"
+                                    )
+                            except Exception as review_error:
+                                print(f"Error processing review: {str(review_error)}")
+                                # Continue with next review
+                                continue
+                                
+                except Exception as pr_error:
+                    print(f"Error processing PR #{pr.get('number')}: {str(pr_error)}")
+                    # Continue with next PR
+                    continue
+            
+            # Commit all changes
+            db.session.commit()
+            print(f"✅ Successfully stored {len(prs)} PRs for {repo}")
+            
+        except Exception as e:
+            print(f"Error fetching pull requests: {str(e)}")
+            db.session.rollback()
+
+    def _fetch_commits(self, team_id, base_url, owner, repo):
+        """Fetch commit metrics using repository stats API for better performance"""
+        try:
+            repo_obj = Repository.query.filter_by(team_id=team_id, name=repo).first()
+            if not repo_obj:
+                print(f"Repository object not found for {repo}")
+                return
+
+            # First delete existing commits for this repo and batch_id
+            GitHubCommit.query.filter_by(
+                repo_id=repo_obj.id, batch_id="manual"
+            ).delete()
+            db.session.commit()
+
+            # Use paginated commits API for exact count
+            page = 1
+            per_page = 100
+            all_commits = []
+
+            while True:
+                url = f"{base_url}/repos/{owner}/{repo}/commits"
+                params = {"per_page": per_page, "page": page}
+                response = self._make_request(url, params=params)
+
+                if not response or not isinstance(response, list):
+                    print(f"❌ Invalid response from GitHub API: {response}")
+                    break
+
+                if len(response) == 0:
+                    break
+
+                all_commits.extend(response)
+                print(f"📥 Fetched {len(response)} commits from page {page}")
+
+                if len(response) < per_page:
+                    break
+
+                page += 1
+                if page > 10:  # Limit to 1000 commits
+                    break
+
+            print(f"📊 Total commits fetched: {len(all_commits)}")
+
+            # Process commits and store in database
+            for commit in all_commits:
+                try:
+                    commit_data = commit.get("commit", {})
+                    author = commit_data.get("author", {})
+
+                    # Calculate changes
+                    stats = commit.get("stats", {})
+                    additions = stats.get("additions", 0)
+                    deletions = stats.get("deletions", 0)
+                    total_changes = additions + deletions
+
+                    # Create commit record
+                    commit_obj = GitHubCommit(
+                        repo_id=repo_obj.id,
+                        sha=commit.get("sha"),
+                        author_name=author.get("name"),
+                        author_email=author.get("email"),
+                        commit_date=author.get("date"),
+                        message=commit_data.get("message"),
+                        additions=additions,
+                        deletions=deletions,
+                        total_changes=total_changes,
+                        batch_id="manual",
+                    )
+                    db.session.add(commit_obj)
+
+                    # Team member activity for commit
+                    if author.get("name"):
+                        self._add_team_member_activity_if_not_exists(
+                            team_id=team_id,
+                            member_name=author.get("name"),
+                            activity_type="commit",
+                            activity_date=author.get("date"),
+                            repo_id=repo_obj.id,
+                            batch_id="manual"
+                        )
+                except Exception as commit_error:
+                    print(f"Error processing commit {commit.get('sha', 'unknown')}: {str(commit_error)}")
+                    continue
+
+            db.session.commit()
+            print(f"✅ Successfully stored {len(all_commits)} commits for {repo}")
+
+        except Exception as e:
+            print(f"Error fetching commits: {str(e)}")
+            db.session.rollback()
+
+    def _fetch_contributors(self, team_id, base_url, owner, repo):
+        """Fetch contributor metrics and store in GitHubTeamMemberActivity table instead of Metric table"""
+        try:
+            url = f"{base_url}/repos/{owner}/{repo}/contributors"
+            response = requests.get(url, headers=self.headers, timeout=15, verify=False)
+            response.raise_for_status()
+            contributors = response.json()
+            
+            repo_obj = Repository.query.filter_by(team_id=team_id, name=repo).first()
+            if not repo_obj:
+                print(f"Repository object not found for {repo}")
+                return
+                
+            for contrib in contributors:
+                try:
+                    self._add_team_member_activity_if_not_exists(
+                        team_id=team_id,
+                        member_name=contrib["login"],
+                        activity_type="contributor",
+                        activity_date=datetime.utcnow(),
+                        repo_id=repo_obj.id,
+                        batch_id="manual"
+                    )
+                except Exception as contrib_error:
+                    print(f"Error processing contributor {contrib.get('login', 'unknown')}: {str(contrib_error)}")
+                    continue
+                    
+            db.session.commit()
+            print(f"✅ Successfully stored {len(contributors)} contributors for {repo}")
+        except Exception as e:
+            print(f"Error fetching contributors: {str(e)}")
+
+    def _fetch_languages(self, team_id, base_url, owner, repo):
+        try:
+            repo_obj = Repository.query.filter_by(team_id=team_id, name=repo).first()
+            if not repo_obj:
+                print(f"Repository object not found for {repo}")
+                return
+
+            # First delete existing language entries for this repo and batch_id
+            GitHubLanguage.query.filter_by(
+                repo_id=repo_obj.id, batch_id="manual"
+            ).delete()
+            db.session.commit()
+
+            url = f"{base_url}/repos/{owner}/{repo}/languages"
+            response = requests.get(url, headers=self.headers, timeout=15, verify=False)
+            response.raise_for_status()
+            languages = response.json()
+
+            # Calculate total bytes for percentage
+            total_bytes = sum(languages.values())
+
+            for lang, bytes_of_code in languages.items():
+                percentage = (
+                    (bytes_of_code / total_bytes * 100) if total_bytes > 0 else 0
+                )
+                db.session.add(
+                    GitHubLanguage(
+                        repo_id=repo_obj.id,
+                        language_name=lang,
+                        bytes_of_code=bytes_of_code,
+                        percentage=percentage,
+                        batch_id="manual",
+                    )
+                )
+            db.session.commit()
+        except Exception as e:
+            print(f"Error fetching languages: {str(e)}")
+            db.session.rollback()
+
+    def _fetch_code_statistics(self, team_id, base_url, owner, repo):
+        """Fetch code statistics and store in GitHubLanguage table instead of Metric table"""
+        try:
+            stats_url = f"{base_url}/repos/{owner}/{repo}/languages"
+            response = requests.get(stats_url, headers=self.headers)
+            if response.status_code == 200:
+                languages = response.json()
+                repo_obj = Repository.query.filter_by(
+                    team_id=team_id, name=repo
+                ).first()
+                for lang, bytes_of_code in languages.items():
+                    db.session.add(
+                        GitHubLanguage(
+                            repo_id=repo_obj.id,
+                            language_name=lang,
+                            bytes_of_code=bytes_of_code,
+                            percentage=None,
+                            batch_id="manual",
+                        )
+                    )
+                db.session.commit()
+        except Exception as e:
+            print(f"Error fetching code statistics: {e}")
+
+    def _fetch_repository_details(self, team_id, base_url, owner, repo):
+        """Fetch repository details and store as activity or skip Metric table"""
+        try:
+            repo_url = f"{base_url}/repos/{owner}/{repo}"
+            response = requests.get(repo_url, headers=self.headers)
+            if response.status_code == 200:
+                repo_data = response.json()
+                # Optionally, store as activity or skip storing in Metric table
+                # Example: store as GitHubTeamMemberActivity for repo creation
+                db.session.add(
+                    GitHubTeamMemberActivity(
+                        team_id=team_id,
+                        member_name=repo_data.get("owner", {}).get("login", "unknown"),
+                        activity_type="repo_details",
+                        activity_date=repo_data.get("created_at", datetime.utcnow()),
+                        repo_id=Repository.query.filter_by(team_id=team_id, name=repo)
+                        .first()
+                        .id,
+                        batch_id="manual",
+                    )
+                )
+                db.session.commit()
+        except Exception as e:
+            print(f"Error fetching repository details: {e}")
+
+    def _estimate_lines_changed(self, pr):
+        """Estimate lines changed based on PR characteristics"""
+        title = pr.get("title", "").lower()
+
+        # Base estimate
+        base_lines = 50
+
+        # Adjust based on keywords in title
+        if any(keyword in title for keyword in ["fix", "bug", "patch", "hotfix"]):
+            return base_lines // 2  # Bug fixes tend to be smaller
+        elif any(
+            keyword in title for keyword in ["feature", "add", "implement", "create"]
+        ):
+            return base_lines * 3  # Features tend to be larger
+        elif any(
+            keyword in title for keyword in ["refactor", "restructure", "reorganize"]
+        ):
+            return base_lines * 2  # Refactoring can be significant
+        elif any(keyword in title for keyword in ["update", "modify", "change"]):
+            return base_lines  # Updates are medium size
+        elif any(keyword in title for keyword in ["test", "spec"]):
+            return base_lines // 3  # Test changes tend to be smaller
+        elif any(keyword in title for keyword in ["doc", "readme", "comment"]):
+            return base_lines // 4  # Documentation changes are small
+        else:
+            return base_lines  # Default estimate
+
+    def _store_metric(self, team_id, metric_type, metric_name, value, metadata=None):
+        """Store metric directly in the metrics table"""
+        try:
+            # Create new metric record
+            metric = Metric(
+                team_id=team_id,
+                source="github",
+                metric_type=metric_type,
+                metric_name=metric_name,
+                value=json.dumps(value),
+                metadata=metadata,
+            )
+
+            # Add and commit to database
+            db.session.add(metric)
+            db.session.commit()
+
+            return metric.id
+        except Exception as e:
+            print(f"❌ Error storing GitHub metric: {e}")
+            db.session.rollback()
+            return None

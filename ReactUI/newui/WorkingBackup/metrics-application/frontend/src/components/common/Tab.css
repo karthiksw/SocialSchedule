@@ -1,0 +1,15 @@
+/* Carbon Design System Tab Styles */
+
+/* Custom tab styling for Carbon Design System */
+.cds--tabs {
+  margin-bottom: 1rem;
+}
+
+.cds--tab-content {
+  padding: 1rem 0;
+}
+
+/* Tab panel content */
+.cds--tab-panel {
+  min-height: 200px;
+} 

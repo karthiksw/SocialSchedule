@@ -1,0 +1,147 @@
+{
+  "total_prs": 5,
+  "open_prs": 2,
+  "closed_prs": 3,
+  "merged_prs": 3,
+  "developer_prs": {
+    "whitesource-ets[bot]": {
+      "total": 2,
+      "open": 2,
+      "merged": 0,
+      "closed": 0
+    },
+    "CRMIHAI1": {
+      "total": 1,
+      "open": 0,
+      "merged": 1,
+      "closed": 0
+    },
+    "sorina-radulescu": {
+      "total": 2,
+      "open": 0,
+      "merged": 2,
+      "closed": 0
+    }
+  },
+  "prs_by_date": {
+    "2024-09-18": {
+      "total": 1,
+      "open": 1,
+      "merged": 0,
+      "closed": 0,
+      "by_developer": {
+        "whitesource-ets[bot]": 1
+      }
+    },
+    "2024-05-23": {
+      "total": 1,
+      "open": 0,
+      "merged": 1,
+      "closed": 0,
+      "by_developer": {
+        "CRMIHAI1": 1
+      }
+    },
+    "2024-05-21": {
+      "total": 1,
+      "open": 0,
+      "merged": 1,
+      "closed": 0,
+      "by_developer": {
+        "sorina-radulescu": 1
+      }
+    },
+    "2024-05-16": {
+      "total": 2,
+      "open": 1,
+      "merged": 1,
+      "closed": 0,
+      "by_developer": {
+        "sorina-radulescu": 1,
+        "whitesource-ets[bot]": 1
+      }
+    }
+  },
+  "pr_details": [
+    {
+      "number": 15,
+      "title": "Configure Mend for GitHub Enterprise",
+      "author": "whitesource-ets[bot]",
+      "created_at": "2024-09-18T19:35:02Z",
+      "updated_at": "2024-09-18T19:35:02Z",
+      "closed_at": null,
+      "merged_at": null,
+      "state": "open",
+      "is_merged": false,
+      "comments": 0,
+      "review_comments": 0,
+      "additions": 0,
+      "deletions": 0,
+      "changed_files": 0
+    },
+    {
+      "number": 4,
+      "title": "Setup documentation framework using mkdocs OIC template",
+      "author": "CRMIHAI1",
+      "created_at": "2024-05-23T07:20:23Z",
+      "updated_at": "2024-05-23T07:49:44Z",
+      "closed_at": "2024-05-23T07:49:43Z",
+      "merged_at": "2024-05-23T07:49:43Z",
+      "state": "closed",
+      "is_merged": true,
+      "comments": 0,
+      "review_comments": 0,
+      "additions": 0,
+      "deletions": 0,
+      "changed_files": 0
+    },
+    {
+      "number": 3,
+      "title": "Site",
+      "author": "sorina-radulescu",
+      "created_at": "2024-05-21T18:14:32Z",
+      "updated_at": "2024-05-21T18:14:43Z",
+      "closed_at": "2024-05-21T18:14:43Z",
+      "merged_at": "2024-05-21T18:14:43Z",
+      "state": "closed",
+      "is_merged": true,
+      "comments": 0,
+      "review_comments": 0,
+      "additions": 0,
+      "deletions": 0,
+      "changed_files": 0
+    },
+    {
+      "number": 2,
+      "title": "styling",
+      "author": "sorina-radulescu",
+      "created_at": "2024-05-16T11:25:53Z",
+      "updated_at": "2024-05-16T11:26:02Z",
+      "closed_at": "2024-05-16T11:26:02Z",
+      "merged_at": "2024-05-16T11:26:02Z",
+      "state": "closed",
+      "is_merged": true,
+      "comments": 0,
+      "review_comments": 0,
+      "additions": 0,
+      "deletions": 0,
+      "changed_files": 0
+    },
+    {
+      "number": 1,
+      "title": "Configure Mend for GitHub Enterprise",
+      "author": "whitesource-ets[bot]",
+      "created_at": "2024-05-16T08:10:24Z",
+      "updated_at": "2024-09-20T08:15:40Z",
+      "closed_at": null,
+      "merged_at": null,
+      "state": "open",
+      "is_merged": false,
+      "comments": 0,
+      "review_comments": 0,
+      "additions": 0,
+      "deletions": 0,
+      "changed_files": 0
+    }
+  ]
+}

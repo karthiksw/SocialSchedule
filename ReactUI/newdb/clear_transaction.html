@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Clear DB Transaction{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card text-center">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0">Database Transaction Error</h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        Your database is currently in a failed transaction state. This usually happens after a database error.
+                    </p>
+                    <p>
+                        Click the button below to clear the transaction. This will allow the application to resume normal operation.
+                    </p>
+                    <button class="btn btn-lg btn-danger" onclick="clearTransaction()">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Clear Failed Transaction
+                    </button>
+                    <div id="message" class="mt-3"></div>
+                </div>
+                <div class="card-footer text-muted">
+                    After clearing, you should be able to navigate back to the <a href="{{ url_for('main.metrics') }}">Metrics Dashboard</a>.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function clearTransaction() {
+    const messageDiv = document.getElementById('message');
+    const button = event.target;
+    
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Clearing...';
+    messageDiv.innerHTML = '';
+
+    fetch('/api/clear-transaction', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            messageDiv.innerHTML = `
+                <div class="alert alert-success mt-3">
+                    <strong>Success!</strong> ${data.message}. You can now return to the application.
+                </div>
+            `;
+            button.className = 'btn btn-lg btn-success';
+            button.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> Cleared Successfully';
+        } else {
+            throw new Error(data.error || 'An unknown error occurred.');
+        }
+    })
+    .catch(error => {
+        messageDiv.innerHTML = `
+            <div class="alert alert-danger mt-3">
+                <strong>Error:</strong> ${error.message}. Please check the server logs.
+            </div>
+        `;
+        button.disabled = false;
+        button.className = 'btn btn-lg btn-danger';
+        button.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-2"></i> Try Again';
+    });
+}
+</script>
+{% endblock %} 

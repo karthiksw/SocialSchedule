@@ -1,0 +1,84 @@
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="repositoryFilter">Repository Filter</label>
+                        <select class="form-control" id="repositoryFilter" name="repository" multiple size="5">
+                            <option value="">All Repositories</option>
+                            {% for repo in dashboard_data.repositories_names %}
+                            <option value="{{ repo.id }}" {% if repo.id|string in request.args.get('repositories', '').split(',') %}selected{% endif %}>{{ repo.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-text text-muted">Hold Ctrl/Cmd to select multiple repositories</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="timeFilter">Time Period</label>
+                        <select class="form-control" id="timeFilter" name="days">
+                            <option value="7" {% if dashboard_data.selected_days == 7 %}selected{% endif %}>Last 7 Days</option>
+                            <option value="30" {% if dashboard_data.selected_days == 30 %}selected{% endif %}>Last 30 Days</option>
+                            <option value="90" {% if dashboard_data.selected_days == 90 %}selected{% endif %}>Last 90 Days</option>
+                            <option value="180" {% if dashboard_data.selected_days == 180 %}selected{% endif %}>Last 180 Days</option>
+                            <option value="365" {% if dashboard_data.selected_days == 365 %}selected{% endif %}>Last 365 Days</option>
+                        </select>
+                    </div>
+                </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Add hidden input for team ID -->
+    <input type="hidden" id="teamId" value="{{ team.id if team else session.selected_team_id }}">
+    
+    <!-- Add the dashboard.js script -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    
+    <!-- Keep the existing charts.js script -->
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+
+    <script>
+        // Initialize the repository filter
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing repository filter');
+            const repositoryFilter = document.getElementById('repositoryFilter');
+            const timeFilter = document.getElementById('timeFilter');
+            
+            if (repositoryFilter) {
+                console.log('Repository filter found, adding change listener');
+                repositoryFilter.addEventListener('change', function() {
+                    console.log('Repository filter changed');
+                    const selectedRepos = Array.from(this.selectedOptions).map(option => option.value);
+                    console.log('Selected repositories:', selectedRepos);
+                    
+                    const days = timeFilter ? timeFilter.value : '30';
+                    let url = `/metrics?days=${days}`;
+                    
+                    if (selectedRepos.length > 0) {
+                        url += `&repositories=${selectedRepos.join(',')}`;
+                        console.log('Adding repositories to URL:', selectedRepos);
+                    } else {
+                        console.log('No repositories selected, using default view');
+                    }
+                    
+                    console.log('Redirecting to:', url);
+                    window.location.href = url;
+                });
+            } else {
+                console.error('Repository filter element not found');
+            }
+
+            // Initialize from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const repositories = urlParams.get('repositories');
+            console.log('URL repositories parameter:', repositories);
+            
+            if (repositories && repositoryFilter) {
+                const repoIds = repositories.split(',');
+                console.log('Setting selected repositories from URL:', repoIds);
+                Array.from(repositoryFilter.options).forEach(option => {
+                    option.selected = repoIds.includes(option.value);
+                });
+            } else {
+                console.log('No repositories parameter found, using default selections');
+            }
+        });
+    </script> 

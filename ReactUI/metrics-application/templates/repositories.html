@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% block title %}Repositories - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item active">Repositories</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-folder"></i> Repository Management</h1>
+            <div class="text-muted">
+                <i class="bi bi-people-fill"></i> Team: {{ team.name }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scan Repositories Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-search"></i> Scan GitHub Repositories</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Scan your GitHub root URL to discover and select repositories for performance tracking.
+                </p>
+                
+                <button type="button" class="btn btn-primary" onclick="scanRepositories()" id="scanBtn">
+                    <i class="bi bi-search"></i> Scan Repositories
+                </button>
+                
+                <div id="scanResults" class="mt-3" style="display: none;">
+                    <!-- Scan results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Repository Selection -->
+{% if repositories %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-list-check"></i> Repository Selection</h5>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAll()">
+                        Select All
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectNone()">
+                        Select None
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Select which repositories you want to include in performance tracking. 
+                    If no repositories are selected, all will be considered.
+                </p>
+                
+                <form id="repositoryForm">
+                    <div class="row">
+                        {% for repo in repositories %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card bg-dark border">
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               value="{{ repo.id }}" id="repo{{ repo.id }}"
+                                               {% if repo.selected %}checked{% endif %}
+                                               onchange="updateSelectedCount()">
+                                        <label class="form-check-label" for="repo{{ repo.id }}">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-folder-fill text-primary me-2"></i>
+                                                <div>
+                                                    <strong>{{ repo.name }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-link-45deg"></i> 
+                                                        <a href="{{ repo.url }}" target="_blank" class="text-muted">View on GitHub</a>
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="button" class="btn btn-success" id="saveSelectionBtn" onclick="saveSelection()">
+                            <i class="bi bi-check-circle"></i> Save Selection
+                        </button>
+                        
+                        <button type="button" class="btn btn-outline-info" onclick="showSelectedCount()">
+                            <i class="bi bi-info-circle"></i> Show Selected Count
+                        </button>
+                        
+                        <!-- Progress indicator for save operation -->
+                        <div id="saveProgress" class="mt-3" style="display: none;">
+                            <div class="alert alert-info">
+                                <div class="d-flex align-items-center">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <span id="progressMessage">Saving repository selection...</span>
+                                </div>
+                                <div class="progress mt-2">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         role="progressbar" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Repository Statistics -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-folder display-4 text-primary"></i>
+                <h4 class="mt-2">{{ repositories|length }}</h4>
+                <p class="text-muted">Total Repositories</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-check-circle display-4 text-success"></i>
+                <h4 class="mt-2" id="selectedCount">{{ repositories|selectattr('selected')|list|length }}</h4>
+                <p class="text-muted">Selected for Tracking</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-arrow-right display-4 text-info"></i>
+                <h4 class="mt-2">
+                    <a href="{{ url_for('main.metrics') }}" class="text-decoration-none" data-auto-refresh="true">
+                        View Metrics
+                    </a>
+                </h4>
+                <p class="text-muted">Next Step</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+
+<!-- No Repositories State -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-folder-x display-1 text-muted"></i>
+                <h3 class="mt-3">No Repositories Found</h3>
+                <p class="text-muted">
+                    Scan your GitHub repositories to get started with performance tracking.
+                </p>
+                
+                <div class="mt-4">
+                    <button type="button" class="btn btn-primary" onclick="scanRepositories()">
+                        <i class="bi bi-search"></i> Scan GitHub Repositories
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        Make sure you have configured your GitHub settings first.
+                        <a href="{{ url_for('main.teams') }}#tools-tab">Configure GitHub</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<style>
+@keyframes slideIn {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.progress-bar-animated {
+    background-size: 1rem 1rem;
+}
+
+.alert {
+    border-radius: 8px;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+}
+</style>
+
+<script>
+function scanRepositories() {
+    const scanBtn = document.getElementById('scanBtn');
+    const scanResults = document.getElementById('scanResults');
+    
+    // Update button state
+    scanBtn.innerHTML = '<i class="bi bi-arrow-clockwise spinner-border spinner-border-sm"></i> Scanning...';
+    scanBtn.disabled = true;
+    
+    // Show loading state
+    scanResults.style.display = 'block';
+    scanResults.innerHTML = `
+        <div class="alert alert-info">
+            <i class="bi bi-search"></i> Scanning GitHub repositories...
+        </div>
+    `;
+    
+    // Make API call to scan repositories
+    fetch('/repositories/scan', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            scanResults.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i> 
+                    Successfully found ${data.count} repositories. Refreshing page...
+                </div>
+            `;
+            
+            // Refresh page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            scanResults.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    Error: ${data.error}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        scanResults.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> 
+                Failed to scan repositories. Please check your GitHub configuration.
+            </div>
+        `;
+    })
+    .finally(() => {
+        // Reset button state
+        scanBtn.innerHTML = '<i class="bi bi-search"></i> Scan Repositories';
+        scanBtn.disabled = false;
+    });
+}
+
+function selectAll() {
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = true;
+    });
+    updateSelectedCount();
+}
+
+function selectNone() {
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+    });
+    updateSelectedCount();
+}
+
+function showSelectedCount() {
+    const selected = document.querySelectorAll('input[type="checkbox"]:checked');
+    const countElement = document.getElementById('selectedCount');
+    if (countElement) {
+        countElement.textContent = selected.length;
+    }
+    alert(`${selected.length} repositories selected for tracking.`);
+}
+
+function updateSelectedCount() {
+    const selected = document.querySelectorAll('input[type="checkbox"]:checked');
+    const countElement = document.getElementById('selectedCount');
+    if (countElement) {
+        countElement.textContent = selected.length;
+    }
+}
+
+function ensureProgressElements() {
+    // Check if progress elements exist, create them if they don't
+    let saveProgress = document.getElementById('saveProgress');
+    let progressMessage = document.getElementById('progressMessage');
+    
+    if (!saveProgress) {
+        // Create progress container if it doesn't exist
+        const saveBtn = document.getElementById('saveSelectionBtn');
+        if (saveBtn && saveBtn.parentNode) {
+            saveProgress = document.createElement('div');
+            saveProgress.id = 'saveProgress';
+            saveProgress.className = 'mt-3';
+            saveProgress.style.display = 'none';
+            
+            saveProgress.innerHTML = `
+                <div class="alert alert-info">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm me-2" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <span id="progressMessage">Saving repository selection...</span>
+                    </div>
+                    <div class="progress mt-2">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" style="width: 100%"></div>
+                    </div>
+                </div>
+            `;
+            
+            saveBtn.parentNode.appendChild(saveProgress);
+            progressMessage = document.getElementById('progressMessage');
+            console.log('Created progress elements dynamically');
+        }
+    }
+    
+    return { saveProgress, progressMessage };
+}
+
+function saveSelection() {
+    console.log('Save selection function called');
+    
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    const selectedRepos = [];
+    const saveBtn = document.getElementById('saveSelectionBtn');
+    
+    // Ensure progress elements exist
+    const { saveProgress, progressMessage } = ensureProgressElements();
+    
+    console.log('Elements found:', {
+        checkboxes: checkboxes.length,
+        saveBtn: !!saveBtn,
+        saveProgress: !!saveProgress,
+        progressMessage: !!progressMessage
+    });
+    
+    // Check if save button exists (required for functionality)
+    if (!saveBtn) {
+        console.error('Save button not found');
+        showAlert('❌ Interface error: Save button not found. Please refresh the page.', 'danger');
+        return;
+    }
+    
+    checkboxes.forEach(checkbox => {
+        if (checkbox.checked) {
+            selectedRepos.push(parseInt(checkbox.value));
+        }
+    });
+    
+    // Update button state to loading
+    const originalBtnContent = saveBtn.innerHTML;
+    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+    saveBtn.disabled = true;
+    
+    // Show progress indicator
+    if (saveProgress && progressMessage) {
+        saveProgress.style.display = 'block';
+        progressMessage.textContent = `Saving selection for ${selectedRepos.length} out of ${checkboxes.length} repositories...`;
+    }
+    
+    console.log('Making API call to save repositories:', selectedRepos);
+    
+    // Save selection via API
+    fetch('/repositories/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            repositories: selectedRepos
+        })
+    })
+    .then(response => {
+        console.log('API response received:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('API response data:', data);
+        if (data.success) {
+            // Show success message
+            setTimeout(() => {
+                if (saveProgress) saveProgress.style.display = 'none';
+                showAlert(
+                    `✅ Successfully updated ${data.details?.updated_count || 0} repositories (${data.details?.selected_repositories || selectedRepos.length} selected).`, 
+                    'success'
+                );
+            }, 1000);
+        } else {
+            if (saveProgress) saveProgress.style.display = 'none';
+            showAlert(`❌ Error saving selection: ${data.error || 'Unknown error'}`, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Save selection error:', error);
+        if (saveProgress) saveProgress.style.display = 'none';
+        showAlert('❌ Failed to save selection. Please check your network connection and try again.', 'danger');
+    })
+    .finally(() => {
+        // Reset button state
+        if (saveBtn) {
+            saveBtn.innerHTML = originalBtnContent;
+            saveBtn.disabled = false;
+        }
+    });
+}
+
+function showAlert(message, type) {
+    // Determine alert duration based on type and message length
+    let duration = 5000; // Default 5 seconds
+    if (type === 'success' && message.includes('data collection')) {
+        duration = 10000; // 10 seconds for important success messages
+    } else if (type === 'danger') {
+        duration = 8000; // 8 seconds for error messages
+    }
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-relative`;
+    alertDiv.style.cssText = `
+        margin-bottom: 20px;
+        border-left: 5px solid ${type === 'success' ? '#28a745' : type === 'danger' ? '#dc3545' : '#ffc107'};
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        animation: slideIn 0.3s ease-out;
+    `;
+    
+    // Add icon based on alert type
+    let icon = '';
+    if (type === 'success') icon = '<i class="bi bi-check-circle-fill me-2"></i>';
+    else if (type === 'danger') icon = '<i class="bi bi-exclamation-triangle-fill me-2"></i>';
+    else if (type === 'warning') icon = '<i class="bi bi-exclamation-circle-fill me-2"></i>';
+    else icon = '<i class="bi bi-info-circle-fill me-2"></i>';
+    
+    alertDiv.innerHTML = `
+        <div class="d-flex align-items-start">
+            ${icon}
+            <div class="flex-grow-1">
+                ${message}
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    
+    const container = document.querySelector('.container');
+    if (container) {
+        container.insertBefore(alertDiv, container.firstChild);
+        
+        // Scroll to top to make alert visible
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Auto-dismiss after specified duration
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.classList.remove('show');
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, 150);
+            }
+        }, duration);
+    } else {
+        // Fallback to console log if container not found
+        console.log(`Alert (${type}): ${message}`);
+        
+        // Try to show a basic alert as fallback
+        alert(`${type.toUpperCase()}: ${message}`);
+    }
+}
+</script>
+{% endblock %}

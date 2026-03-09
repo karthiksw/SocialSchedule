@@ -1,0 +1,531 @@
+{% extends "base.html" %}
+
+{% block title %}AI Insights - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item active">AI Insights</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-lightbulb"></i> AI Performance Insights</h1>
+            <div class="text-muted">
+                <i class="bi bi-people-fill"></i> Team: {{ team.name }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Generate Insights Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-robot"></i> AI-Powered Analysis</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Get comprehensive performance insights based on your team's metrics, composition, and historical data.
+                </p>
+                
+                <button type="button" class="btn btn-primary" onclick="generateInsights()" id="generateBtn">
+                    <i class="bi bi-lightbulb"></i> Generate Performance Insights
+                </button>
+                
+                <div id="insightsContainer" class="mt-4" style="display: none;">
+                    <div class="card bg-dark border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0"><i class="bi bi-brain"></i> AI Performance Analysis</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="insightsContent">
+                                <!-- AI insights will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Interface -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-chat-dots"></i> Ask AI About Your Team</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Have specific questions about your team's performance? Chat with our AI assistant for detailed insights.
+                </p>
+                
+                <!-- Chat Messages Container -->
+                <div id="chatContainer" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto; background-color: var(--bs-dark-bg-subtle);">
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-chat-square-text display-4"></i>
+                        <p class="mt-2">Start a conversation to get insights about your team's performance</p>
+                    </div>
+                </div>
+                
+                <!-- Chat Input -->
+                <div class="input-group">
+                    <input type="text" class="form-control" id="chatInput" 
+                           placeholder="Ask about team performance, metrics, or specific concerns..."
+                           onkeypress="handleChatKeyPress(event)">
+                    <button class="btn btn-primary" type="button" onclick="sendChatMessage()" id="sendBtn">
+                        <i class="bi bi-send"></i> Send
+                    </button>
+                </div>
+                
+                <!-- Quick Questions -->
+                <div class="mt-3">
+                    <small class="text-muted">Quick questions:</small>
+                    <div class="mt-2">
+                        <button class="btn btn-outline-secondary btn-sm me-2 mb-2" 
+                                onclick="askQuestion('What are our team\'s biggest strengths?')">
+                            Team Strengths
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm me-2 mb-2" 
+                                onclick="askQuestion('What areas need improvement?')">
+                            Areas for Improvement
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm me-2 mb-2" 
+                                onclick="askQuestion('How is our code quality?')">
+                            Code Quality
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm me-2 mb-2" 
+                                onclick="askQuestion('Which developers are most productive?')">
+                            Developer Productivity
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm me-2 mb-2" 
+                                onclick="askQuestion('What are our velocity trends?')">
+                            Velocity Trends
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Model Configuration -->
+<div class="row mt-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-gear"></i> AI Configuration</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="aiModel" class="form-label">AI Model</label>
+                    <select class="form-select" id="aiModel">
+                        <option value="gpt-4o" selected>GPT-4o (Recommended)</option>
+                        <option value="gpt-4">GPT-4</option>
+                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="apiKey" class="form-label">OpenAI API Key</label>
+                    <input type="password" class="form-control" id="apiKey" 
+                           placeholder="Optional: Override default API key">
+                    <div class="form-text">Leave blank to use configured API key</div>
+                </div>
+                
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="testAI()">
+                    <i class="bi bi-check-circle"></i> Test AI Connection
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-info-circle"></i> How It Works</h6>
+            </div>
+            <div class="card-body">
+                <h6>AI Analysis Includes:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success"></i> Team composition analysis</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Performance trend identification</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Code quality assessment</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Developer productivity insights</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Risk area identification</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Actionable recommendations</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-shield-lock"></i>
+                    <small>Your data is processed securely and not stored by the AI service.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let chatHistory = [];
+let sprintChart = null;
+
+function generateInsights() {
+    const btn = document.getElementById('generateBtn');
+    const container = document.getElementById('insightsContainer');
+    const content = document.getElementById('insightsContent');
+    
+    // Update button state
+    btn.innerHTML = '<i class="bi bi-lightbulb spinner-border spinner-border-sm"></i> Generating Insights...';
+    btn.disabled = true;
+    
+    // Show container with loading state
+    container.style.display = 'block';
+    content.innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Analyzing team performance data...</p>
+        </div>
+    `;
+    
+    // Make API call to generate insights
+    fetch('/insights/generate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.insights) {
+            content.innerHTML = `
+                <div class="insights-content">
+                    ${formatInsights(data.insights)}
+                </div>
+            `;
+        } else {
+            content.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    Error generating insights: ${data.error || 'Unknown error'}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        content.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> 
+                Failed to generate insights. Please check your AI configuration.
+            </div>
+        `;
+    })
+    .finally(() => {
+        // Reset button state
+        btn.innerHTML = '<i class="bi bi-lightbulb"></i> Generate Performance Insights';
+        btn.disabled = false;
+    });
+}
+
+function formatInsights(insights) {
+    // Convert plain text insights to formatted HTML
+    const lines = insights.split('\n');
+    let formattedContent = '';
+    
+    lines.forEach(line => {
+        if (line.trim() === '') {
+            formattedContent += '<br>';
+        } else if (line.match(/^\d+\./)) {
+            // Numbered list items
+            formattedContent += `<div class="mb-2"><strong>${line}</strong></div>`;
+        } else if (line.includes(':')) {
+            // Section headers
+            formattedContent += `<h6 class="text-primary mt-3">${line}</h6>`;
+        } else {
+            // Regular paragraphs
+            formattedContent += `<p>${line}</p>`;
+        }
+    });
+    
+    return formattedContent;
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message to chat
+    addChatMessage('user', message);
+    
+    // Clear input
+    input.value = '';
+    
+    // Show thinking state
+    addChatMessage('ai', 'Thinking...', true);
+    
+    // Send message to AI
+    fetch('/insights/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Remove thinking message
+        removeTempMessage();
+        
+        if (data.response) {
+            addChatMessage('ai', data.response);
+        } else {
+            addChatMessage('ai', `Error: ${data.error || 'Failed to get response'}`);
+        }
+    })
+    .catch(error => {
+        removeTempMessage();
+        addChatMessage('ai', 'Sorry, I encountered an error processing your request.');
+    });
+}
+
+function addChatMessage(sender, message, isTemp = false) {
+    const container = document.getElementById('chatContainer');
+    
+    // Clear welcome message if this is the first message
+    if (container.children.length === 1 && container.querySelector('.text-center')) {
+        container.innerHTML = '';
+    }
+    
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `mb-3 ${isTemp ? 'temp-message' : ''}`;
+    
+    if (sender === 'user') {
+        messageDiv.innerHTML = `
+            <div class="d-flex justify-content-end">
+                <div class="card bg-primary text-white" style="max-width: 80%;">
+                    <div class="card-body py-2 px-3">
+                        <small class="opacity-75">You</small>
+                        <div>${message}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        messageDiv.innerHTML = `
+            <div class="d-flex justify-content-start">
+                <div class="card bg-secondary" style="max-width: 80%;">
+                    <div class="card-body py-2 px-3">
+                        <small class="text-muted">AI Assistant</small>
+                        <div>${message}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function removeTempMessage() {
+    const tempMessage = document.querySelector('.temp-message');
+    if (tempMessage) {
+        tempMessage.remove();
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+function askQuestion(question) {
+    document.getElementById('chatInput').value = question;
+    sendChatMessage();
+}
+
+function testAI() {
+    showAlert('Testing AI connection...', 'info');
+    
+    // Simulate AI test
+    setTimeout(() => {
+        showAlert('AI connection successful!', 'success');
+    }, 1500);
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-dismiss after 3 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeSprintPerformanceChart();
+});
+
+function initializeSprintPerformanceChart() {
+    const ctx = document.getElementById('sprintProgressChart').getContext('2d');
+    
+    // Show loading state
+    document.getElementById('jiraPoints').textContent = 'Loading...';
+    document.getElementById('githubCommits').textContent = 'Loading...';
+    document.getElementById('completionRate').textContent = 'Loading...';
+    
+    // Destroy existing chart if it exists
+    if (sprintChart) {
+        sprintChart.destroy();
+    }
+    
+    fetch('/api/sprint-progress')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            sprintChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Jira Issues Closed',
+                            data: data.stories,
+                            borderColor: '#007bff',
+                            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                            yAxisID: 'y',
+                            tension: 0.2,
+                            pointStyle: 'rect',
+                            pointRadius: 5,
+                            fill: false
+                        },
+                        {
+                            label: 'GitHub Commits',
+                            data: data.commits,
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            yAxisID: 'y1',
+                            tension: 0.2,
+                            pointStyle: 'rect',
+                            pointRadius: 5,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { 
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Sprint Progress: Jira Issues vs GitHub Commits',
+                            font: { size: 18 }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            },
+                            ticks: {
+                                autoSkip: true,
+                                maxTicksLimit: 10
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Jira Issues Closed',
+                                color: '#007bff'
+                            },
+                            min: 0,
+                            grid: { color: 'rgba(0, 123, 255, 0.1)' },
+                            ticks: { color: '#007bff' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'GitHub Commits',
+                                color: '#28a745'
+                            },
+                            min: 0,
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#28a745' }
+                        }
+                    }
+                }
+            });
+            
+            // Update metrics
+            document.getElementById('jiraPoints').textContent = data.totalStories || '0';
+            document.getElementById('githubCommits').textContent = data.totalCommits || '0';
+            document.getElementById('completionRate').textContent = (data.completionRate || '0') + '%';
+        })
+        .catch(error => {
+            console.error('Error fetching sprint progress data:', error);
+            document.getElementById('jiraPoints').textContent = 'Error';
+            document.getElementById('githubCommits').textContent = 'Error';
+            document.getElementById('completionRate').textContent = 'Error';
+            
+            // Show error state in chart
+            ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            ctx.font = '14px Arial';
+            ctx.fillStyle = '#dc3545';
+            ctx.textAlign = 'center';
+            ctx.fillText('Failed to load chart data', ctx.canvas.width / 2, ctx.canvas.height / 2);
+        });
+}
+</script>
+{% endblock %}

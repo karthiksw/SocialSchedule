@@ -1,0 +1,233 @@
+/* Main Layout Styles - Migrated from base.html */
+
+/* Import Bootstrap and Bootstrap Icons styles */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* Custom CSS from original base.html */
+.main-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Navigation */
+.navbar {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  z-index: 1030;
+}
+
+.navbar-brand {
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+
+.navbar-brand i {
+  margin-right: 0.5rem;
+  color: #0d6efd;
+}
+
+/* Team Selection Dropdown */
+.team-select select {
+  background-color: transparent;
+  border: none;
+  color: white;
+  padding: 0.5rem;
+}
+
+.team-select select:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Sidebar Navigation */
+.sidebar {
+  min-height: calc(100vh - 60px);
+  box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+  z-index: 1020;
+}
+
+.sidebar .nav-link {
+  color: #adb5bd;
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+  margin: 0.125rem 0.5rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.sidebar .nav-link:hover {
+  color: #fff;
+  background-color: rgba(255,255,255,0.1);
+}
+
+.sidebar .nav-link.active {
+  color: #fff;
+  background-color: #0d6efd;
+}
+
+.sidebar .nav-link.disabled {
+  color: #6c757d;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.sidebar .nav-link i {
+  margin-right: 0.5rem;
+  width: 1rem;
+  text-align: center;
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  padding: 1rem 0;
+}
+
+.container-fluid {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Flash Messages */
+.alert {
+  border-radius: 0.375rem;
+  border: none;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.alert-success {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.alert-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.alert-warning {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.alert-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+/* Footer */
+.footer {
+  margin-top: auto;
+  background-color: #212529;
+  color: #fff;
+}
+
+.footer h6 {
+  color: #fff;
+  font-weight: 600;
+}
+
+.footer .text-muted {
+  color: #adb5bd !important;
+}
+
+/* Loading Container */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 60px;
+    left: -100%;
+    width: 100%;
+    height: calc(100vh - 60px);
+    transition: left 0.3s ease-in-out;
+    z-index: 1040;
+  }
+  
+  .sidebar.show {
+    left: 0;
+  }
+  
+  .main-content {
+    margin-left: 0;
+  }
+}
+
+/* Custom Dark Theme Support */
+[data-bs-theme="dark"] {
+  --bs-body-bg: #212529;
+  --bs-body-color: #fff;
+  --bs-card-bg: #343a40;
+  --bs-border-color: #495057;
+}
+
+[data-bs-theme="dark"] .card {
+  background-color: var(--bs-card-bg);
+  border-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .form-control {
+  background-color: #495057;
+  border-color: #6c757d;
+  color: #fff;
+}
+
+[data-bs-theme="dark"] .form-control:focus {
+  background-color: #495057;
+  border-color: #0d6efd;
+  color: #fff;
+}
+
+/* Bootstrap Icons Integration */
+.bi {
+  display: inline-block;
+  font-size: 1em;
+  vertical-align: -0.125em;
+}
+
+/* Dropdown Styling */
+.dropdown-menu {
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  border: 1px solid rgba(0,0,0,0.1);
+}
+
+.dropdown-item {
+  padding: 0.5rem 1rem;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+}
+
+.dropdown-item i {
+  margin-right: 0.5rem;
+  width: 1rem;
+  text-align: center;
+}
+
+/* Utility Classes */
+.text-muted {
+  color: #6c757d !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}

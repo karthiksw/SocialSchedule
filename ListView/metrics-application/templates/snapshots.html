@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Snapshots - Performance Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item active">Snapshots</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-camera"></i> Performance Snapshots</h1>
+            <div class="text-muted">
+                <i class="bi bi-people-fill"></i> Team: {{ team.name }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Snapshot Type Selection -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-list"></i> Select Snapshot Type</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-primary text-white h-100 snapshot-card" onclick="selectSnapshot('team')">
+                            <div class="card-body text-center">
+                                <i class="bi bi-people-fill display-4"></i>
+                                <h5 class="mt-2">Team Snapshot</h5>
+                                <p class="small">Overall team performance metrics</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-success text-white h-100 snapshot-card" onclick="selectSnapshot('individual')">
+                            <div class="card-body text-center">
+                                <i class="bi bi-person-fill display-4"></i>
+                                <h5 class="mt-2">Individual Snapshot</h5>
+                                <p class="small">Developer-wise performance analysis</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-info text-white h-100 snapshot-card" onclick="selectSnapshot('release')">
+                            <div class="card-body text-center">
+                                <i class="bi bi-flag-fill display-4"></i>
+                                <h5 class="mt-2">Release Snapshot</h5>
+                                <p class="small">Release-based metrics and delivery</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-warning text-dark h-100 snapshot-card" onclick="selectSnapshot('sprint')">
+                            <div class="card-body text-center">
+                                <i class="bi bi-stopwatch-fill display-4"></i>
+                                <h5 class="mt-2">Sprint Snapshot</h5>
+                                <p class="small">Sprint-wise performance tracking</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Time Period Selection -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4" id="timePeriodCard" style="display: none;">
+            <div class="card-header">
+                <h5><i class="bi bi-calendar"></i> Select Time Period</h5>
+            </div>
+            <div class="card-body">
+                <div class="btn-group" role="group" aria-label="Time period selection">
+                    <input type="radio" class="btn-check" name="timePeriod" id="days7" value="7">
+                    <label class="btn btn-outline-primary" for="days7">Last 7 Days</label>
+                    
+                    <input type="radio" class="btn-check" name="timePeriod" id="days14" value="14">
+                    <label class="btn btn-outline-primary" for="days14">Last 14 Days</label>
+                    
+                    <input type="radio" class="btn-check" name="timePeriod" id="days30" value="30" checked>
+                    <label class="btn btn-outline-primary" for="days30">Last 30 Days</label>
+                    
+                    <input type="radio" class="btn-check" name="timePeriod" id="days60" value="60">
+                    <label class="btn btn-outline-primary" for="days60">Last 60 Days</label>
+                    
+                    <input type="radio" class="btn-check" name="timePeriod" id="days90" value="90">
+                    <label class="btn btn-outline-primary" for="days90">Last 90 Days</label>
+                </div>
+                
+                <button type="button" class="btn btn-success ms-3" onclick="generateSnapshot()" id="generateSnapshotBtn">
+                    <i class="bi bi-camera"></i> Generate Snapshot
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Snapshot Results -->
+<div class="row">
+    <div class="col-12">
+        <div class="card" id="snapshotResults" style="display: none;">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-graph-up"></i> <span id="snapshotTitle">Snapshot Results</span></h5>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="exportSnapshot()">
+                    <i class="bi bi-download"></i> Export
+                </button>
+            </div>
+            <div class="card-body">
+                <!-- Key Metrics Summary -->
+                <div class="row mb-4" id="metricsCards">
+                    <!-- Metric cards will be populated here -->
+                </div>
+                
+                <!-- Charts Section -->
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <h6>Performance Trends</h6>
+                        <canvas id="performanceChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="col-lg-6 mb-4">
+                        <h6>Distribution Analysis</h6>
+                        <canvas id="distributionChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Detailed Data Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover" id="snapshotTable">
+                        <thead id="tableHeader">
+                            <!-- Table headers will be populated based on snapshot type -->
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Table data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Insights Section -->
+                <div class="mt-4">
+                    <h6><i class="bi bi-lightbulb"></i> Key Insights</h6>
+                    <div id="snapshotInsights" class="alert alert-info">
+                        <!-- Insights will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Comparison Feature -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card" id="comparisonCard" style="display: none;">
+            <div class="card-header">
+                <h5><i class="bi bi-bar-chart"></i> Period Comparison</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Compare current period with previous period to identify trends.</p>
+                
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h6>Current Period vs Previous Period</h6>
+                        <canvas id="comparisonChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="col-lg-6">
+                        <h6>Change Indicators</h6>
+                        <div id="changeIndicators">
+                            <!-- Change indicators will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+let currentSnapshotType = null;
+
+function selectSnapshot(type) {
+    currentSnapshotType = type;
+    
+    // Update visual selection
+    document.querySelectorAll('.snapshot-card').forEach(card => {
+        card.style.transform = 'scale(1)';
+        card.style.boxShadow = '';
+    });
+    
+    event.currentTarget.style.transform = 'scale(1.05)';
+    event.currentTarget.style.boxShadow = '0 4px 8px rgba(0,123,255,0.3)';
+    
+    // Show time period selection
+    document.getElementById('timePeriodCard').style.display = 'block';
+    
+    // Update snapshot title
+    const titles = {
+        'team': 'Team Performance Snapshot',
+        'individual': 'Individual Developer Snapshot',
+        'release': 'Release Performance Snapshot',
+        'sprint': 'Sprint Performance Snapshot'
+    };
+    
+    document.getElementById('snapshotTitle').textContent = titles[type];
+}
+
+function generateSnapshot() {
+    if (!currentSnapshotType) {
+        showAlert('Please select a snapshot type first.', 'warning');
+        return;
+    }
+    
+    const selectedPeriod = document.querySelector('input[name="timePeriod"]:checked');
+    if (!selectedPeriod) {
+        showAlert('Please select a time period.', 'warning');
+        return;
+    }
+    
+    const btn = document.getElementById('generateSnapshotBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-camera spinner-border spinner-border-sm"></i> Generating...';
+    btn.disabled = true;
+    
+    // Fetch snapshot data
+    fetch(`/snapshots/data?type=${currentSnapshotType}&days=${selectedPeriod.value}`)
+    .then(response => response.json())
+    .then(data => {
+        displaySnapshotResults(data);
+        document.getElementById('snapshotResults').style.display = 'block';
+        document.getElementById('comparisonCard').style.display = 'block';
+    })
+    .catch(error => {
+        showAlert('Failed to generate snapshot. Please try again.', 'danger');
+    })
+    .finally(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    });
+}
+
+function displaySnapshotResults(data) {
+    // Populate metrics cards
+    populateMetricsCards(data);
+    
+    // Initialize charts
+    initializeSnapshotCharts(data);
+    
+    // Populate data table
+    populateDataTable(data);
+    
+    // Generate insights
+    generateSnapshotInsights(data);
+}
+
+function populateMetricsCards(data) {
+    const container = document.getElementById('metricsCards');
+    
+    // Sample metrics based on snapshot type
+    const metrics = getMetricsForType(currentSnapshotType, data);
+    
+    container.innerHTML = '';
+    metrics.forEach(metric => {
+        const cardHtml = `
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="bi ${metric.icon} display-4 ${metric.color}"></i>
+                        <h4 class="mt-2">${metric.value}</h4>
+                        <p class="text-muted">${metric.label}</p>
+                        ${metric.change ? `<small class="${metric.change > 0 ? 'text-success' : 'text-danger'}">
+                            <i class="bi ${metric.change > 0 ? 'bi-arrow-up' : 'bi-arrow-down'}"></i>
+                            ${Math.abs(metric.change)}%
+                        </small>` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+        container.innerHTML += cardHtml;
+    });
+}
+
+function getMetricsForType(type, data) {
+    // Return sample metrics based on snapshot type
+    switch(type) {
+        case 'team':
+            return [
+                { icon: 'bi-code-slash', color: 'text-primary', value: '2,450', label: 'Lines of Code', change: 12 },
+                { icon: 'bi-git', color: 'text-success', value: '47', label: 'Pull Requests', change: 8 },
+                { icon: 'bi-bug', color: 'text-warning', value: '12', label: 'Open Issues', change: -15 },
+                { icon: 'bi-shield-check', color: 'text-info', value: '94%', label: 'Code Coverage', change: 3 }
+            ];
+        case 'individual':
+            return [
+                { icon: 'bi-person-check', color: 'text-primary', value: '8', label: 'Active Developers', change: 0 },
+                { icon: 'bi-trophy', color: 'text-success', value: 'John D.', label: 'Top Contributor', change: null },
+                { icon: 'bi-clock', color: 'text-warning', value: '85h', label: 'Avg. Weekly Hours', change: 5 },
+                { icon: 'bi-star', color: 'text-info', value: '4.2', label: 'Avg. PR Rating', change: 2 }
+            ];
+        case 'release':
+            return [
+                { icon: 'bi-flag', color: 'text-primary', value: '3', label: 'Releases', change: 50 },
+                { icon: 'bi-calendar-check', color: 'text-success', value: '95%', label: 'On-Time Delivery', change: 5 },
+                { icon: 'bi-speedometer2', color: 'text-warning', value: '42', label: 'Story Points', change: -8 },
+                { icon: 'bi-graph-up', color: 'text-info', value: '18%', label: 'Velocity Increase', change: 18 }
+            ];
+        case 'sprint':
+            return [
+                { icon: 'bi-stopwatch', color: 'text-primary', value: '6', label: 'Sprints', change: 20 },
+                { icon: 'bi-check-circle', color: 'text-success', value: '89%', label: 'Sprint Goals Met', change: 7 },
+                { icon: 'bi-exclamation-triangle', color: 'text-warning', value: '3', label: 'Blockers', change: -25 },
+                { icon: 'bi-people', color: 'text-info', value: '7.2', label: 'Team Capacity', change: 2 }
+            ];
+        default:
+            return [];
+    }
+}
+
+function populateDataTable(data) {
+    const header = document.getElementById('tableHeader');
+    const body = document.getElementById('tableBody');
+    
+    if (currentSnapshotType === 'individual' && data.labels && data.datasets) {
+        // Use real team member data with GitHub metrics for Individual snapshots
+        const members = data.members || [];
+        
+        // Set up headers for individual developer metrics
+        header.innerHTML = `
+            <tr>
+                <th>Developer</th>
+                <th>Technology</th>
+                <th>Band</th>
+                <th>Lines Added/Deleted</th>
+                <th>Pull Requests</th>
+                <th>Commits</th>
+            </tr>
+        `;
+        
+        // Populate with real team member data and GitHub activity
+        body.innerHTML = '';
+        members.forEach((member) => {
+            const rowHtml = `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle bg-primary text-white me-2">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            ${member.name}
+                        </div>
+                    </td>
+                    <td><span class="badge bg-secondary">${member.technology}</span></td>
+                    <td><span class="badge bg-info">${member.band}</span></td>
+                    <td><span class="text-success">+0</span> / <span class="text-danger">-0</span></td>
+                    <td>${member.prs} PRs</td>
+                    <td><span class="badge bg-success">${member.commits} commits</span></td>
+                </tr>
+            `;
+            body.innerHTML += rowHtml;
+        });
+    } else {
+        // For other snapshot types, use the existing table config
+        const tableConfig = getTableConfigForType(currentSnapshotType);
+        
+        // Populate header
+        header.innerHTML = '<tr>' + tableConfig.headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+        
+        // Populate data
+        body.innerHTML = '';
+        tableConfig.sampleData.forEach(row => {
+            const rowHtml = '<tr>' + row.map(cell => `<td>${cell}</td>`).join('') + '</tr>';
+            body.innerHTML += rowHtml;
+        });
+    }
+}
+
+function getTableConfigForType(type) {
+    switch(type) {
+        case 'team':
+            return {
+                headers: ['Metric', 'Current Period', 'Previous Period', 'Change'],
+                sampleData: []
+            };
+        case 'individual':
+            return {
+                headers: ['Developer', 'Commits', 'PRs', 'Reviews', 'Lines Changed'],
+                sampleData: []
+            };
+        case 'release':
+            return {
+                headers: ['Release', 'Features', 'Bug Fixes', 'Story Points', 'Delivery Date'],
+                sampleData: []
+            };
+        case 'sprint':
+            return {
+                headers: ['Sprint', 'Planned Points', 'Completed Points', 'Velocity', 'Status'],
+                sampleData: []
+            };
+        default:
+            return { headers: [], sampleData: [] };
+    }
+}
+
+function generateSnapshotInsights(data) {
+    const container = document.getElementById('snapshotInsights');
+    
+    const insights = getInsightsForType(currentSnapshotType);
+    container.innerHTML = insights;
+}
+
+function getInsightsForType(type) {
+    switch(type) {
+        case 'team':
+        case 'individual':
+        case 'release':
+        case 'sprint':
+        default:
+            return 'No insights available for this snapshot type.';
+    }
+}
+
+function initializeSnapshotCharts(data) {
+    // Initialize charts with sample data
+    if (window.snapshotCharts) {
+        window.snapshotCharts.destroy();
+    }
+    
+    // This would be implemented in charts.js
+    window.snapshotCharts = createSnapshotCharts(currentSnapshotType, data);
+}
+
+function exportSnapshot() {
+    // Create export data
+    const exportData = {
+        type: currentSnapshotType,
+        period: document.querySelector('input[name="timePeriod"]:checked').value,
+        generated: new Date().toISOString(),
+        metrics: getMetricsForType(currentSnapshotType, {}),
+        insights: getInsightsForType(currentSnapshotType)
+    };
+    
+    // Create and download file
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${currentSnapshotType}_snapshot_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showAlert('Snapshot exported successfully!', 'success');
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-dismiss after 3 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}
